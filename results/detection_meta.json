@@ -1,0 +1,10 @@
+{
+  "train_benign": 6196,
+  "train_attack": 7500,
+  "test_benign": 5166,
+  "test_attack": 7500,
+  "test_benign_highent": 737,
+  "auc_supervised": 0.9999989934185056,
+  "auc_iforest": 0.9851914053426248,
+  "threshold": 0.5
+}
