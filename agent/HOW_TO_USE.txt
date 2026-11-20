@@ -1,0 +1,31 @@
+MineSecure Research Agent - How to use
+=======================================
+
+1. Install Python (one time)
+   https://www.python.org/downloads/  -> Download Python 3.12
+   IMPORTANT: tick "Add python.exe to PATH" on the first install screen.
+
+2. Start
+   Double-click START_AGENT.bat
+   - First time: it asks you to choose folders to monitor
+     (e.g. Documents\KCET, Desktop\IT Dept). Press Cancel when done.
+   - Minimise the black window. Keep it running while you work.
+
+3. Auto start (recommended)
+   Double-click AUTO_START_ON_BOOT.bat once.
+   The agent will start by itself every time you log in.
+
+4. Send data (every 1-2 weeks)
+   Open Documents\MineSecure_Data
+   Zip ONLY these 3 files: changes.jsonl, attacks.jsonl, agent.log
+   NEVER send config.json (it holds your private key).
+
+Privacy
+   - Your file contents, file names and folder names are NEVER saved.
+   - Only hashed IDs, sizes, times and number statistics are saved.
+   - Nothing is uploaded automatically; you decide what to share.
+   - Ransomware tests run only in memory; your files are never changed.
+
+To change the folders: delete Documents\MineSecure_Data\config.json and start again.
+To stop: close the window, and delete the "MineSecure Agent" shortcut from
+   the Startup folder (Win+R -> shell:startup).
