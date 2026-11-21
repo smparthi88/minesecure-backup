@@ -25,11 +25,10 @@ import time
 from pathlib import Path
 
 import numpy as np
-from fastcdc import fastcdc
 
-VERSION = "1.0"
+VERSION = "1.1"
 SCAN_EVERY_SEC = 300            # scan every 5 minutes
-MAX_FILE = 50 * 1024 * 1024     # skip files > 50 MB
+MAX_FILE = 30 * 1024 * 1024     # skip files > 30 MB
 ATTACK_SAMPLES_PER_DAY = 40     # in-memory ransomware simulations per day
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "$recycle.bin", "appdata", ".venv", "venv"}
 SKIP_PREFIX = ("~$", ".~", "~")
@@ -56,20 +55,64 @@ def sketch(c):
     if n == 0:
         return [0.0, 0.0, 0.0, 0.0]
     counts = np.bincount(a, minlength=256); e = _ent(counts, n)
-    hi = nw = 0
-    for i in range(0, n - 511, 512):
-        nw += 1
-        if _ent(np.bincount(a[i:i + 512], minlength=256), 512) > 7.4:
-            hi += 1
-    hf = hi / nw if nw else (1.0 if e > 7.4 else 0.0)
+    nw = n // 512
+    if nw:
+        w = a[:nw * 512].reshape(nw, 512).astype(np.int64) + (np.arange(nw) * 256)[:, None]
+        wc = np.bincount(w.ravel(), minlength=nw * 256).reshape(nw, 256) / 512.0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            we = -np.nansum(np.where(wc > 0, wc * np.log2(wc), 0.0), axis=1)
+        hf = float((we > 7.4).mean())
+    else:
+        hf = 1.0 if e > 7.4 else 0.0
     exp = n / 256
     chi = float(np.log10(1 + ((counts - exp) ** 2 / exp).sum() / 255))
     q = lambda x, s: round(round(x / s) * s, 3)
     return [q(e, 0.1), q(hf, 0.05), q(float(B64[a].mean()), 0.05), q(chi, 0.05)]
 
 
+# ---------------------------------------------------------------- content-defined chunking (numpy gear hash, no compiled deps)
+_G = np.random.default_rng(20261121).integers(0, 2**63, 256, dtype=np.uint64) * np.uint64(2) + np.uint64(1)
+MIN, AVG, MAX = 2048, 8192, 65536
+BITS_S, BITS_L = 15, 11          # normalized chunking (FastCDC level 2)
+BLOCK = 4 * 1024 * 1024
+
+def _fp(a):
+    g = _G[a]; fp = g.copy()
+    for k in range(1, 64):
+        fp[k:] += g[:-k] << np.uint64(k)
+    return fp
+
+def boundaries(data):
+    a = np.frombuffer(data, np.uint8); n = len(a)
+    cs, cl = [], []
+    for s in range(0, n, BLOCK):
+        lo = max(0, s - 63); fp = _fp(a[lo:s + BLOCK])[s - lo:]
+        top = fp >> np.uint64(64 - BITS_S)
+        cs.append(np.nonzero(top == 0)[0] + s)
+        cl.append(np.nonzero((fp >> np.uint64(64 - BITS_L)) == 0)[0] + s)
+    cs = np.concatenate(cs) if cs else np.array([], int); cl = np.concatenate(cl) if cl else np.array([], int)
+    out, pos = [], 0
+    while pos < n:
+        if n - pos <= MIN:
+            out.append(n); break
+        i = np.searchsorted(cs, pos + MIN)
+        if i < len(cs) and cs[i] < min(pos + AVG, n):
+            end = int(cs[i]) + 1
+        else:
+            j = np.searchsorted(cl, pos + AVG)
+            end = int(cl[j]) + 1 if j < len(cl) and cl[j] < min(pos + MAX, n) else min(pos + MAX, n)
+        out.append(end); pos = end
+    return out
+
+def chunks_of(data):
+    b, p, r = boundaries(data), 0, []
+    for e in b:
+        r.append(data[p:e]); p = e
+    return r
+
+
 def describe(data, key):
-    chunks = [c.data for c in fastcdc(data, min_size=2048, avg_size=8192, max_size=65536, fat=True)] if data else []
+    chunks = chunks_of(data) if data else []
     return dict(size=len(data),
                 fps=[hmac.new(key, c, hashlib.sha256).hexdigest()[:16] for c in chunks],
                 lens=[len(c) for c in chunks],
@@ -188,6 +231,8 @@ def scan(cfg, state, key, out_changes, out_attacks, quota):
         ev = dict(t=int(time.time()), dev=cfg["device"], fid=fid, ext=os.path.splitext(p)[1].lower()[:8],
                   kind="new" if not old else "modify", **d)
         out_changes.write(json.dumps(ev, separators=(",", ":")) + "\n"); n_ev += 1
+        if n_ev % 100 == 0:
+            out_changes.flush(); print(f"  ... {n_ev} files processed", flush=True)
         state[fid] = dict(sig=sig)
         # simulate an attack on the PREVIOUS-version scenario: attack the current bytes in memory
         if quota[0] > 0 and random.random() < 0.25:

@@ -9,7 +9,7 @@ if errorlevel 1 (
   exit /b
 )
 echo Installing required packages (first time only)...
-python -m pip install --quiet --disable-pip-version-check numpy fastcdc
+python -m pip install --quiet --disable-pip-version-check numpy
 echo.
 echo Starting agent. You can minimise this window. Close it to stop.
 echo Data is saved in Documents\MineSecure_Data
