@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "1.1"
+VERSION = "1.2"
 SCAN_EVERY_SEC = 300            # scan every 5 minutes
 MAX_FILE = 30 * 1024 * 1024     # skip files > 30 MB
 ATTACK_SAMPLES_PER_DAY = 40     # in-memory ransomware simulations per day
@@ -185,15 +185,36 @@ def choose_folders():
             out.append(s)
 
 
+def norm(p):
+    return os.path.normcase(os.path.normpath(os.path.abspath(p)))
+
+
+def clean_folders(folders):
+    """Normalise paths and drop folders that are inside another chosen folder."""
+    fs = sorted({norm(f) for f in folders if os.path.isdir(f)}, key=len)
+    keep = []
+    for f in fs:
+        if not any(f == k or f.startswith(k.rstrip(os.sep) + os.sep) for k in keep):
+            keep.append(f)
+    return keep
+
+
 def load_cfg():
     OUT.mkdir(parents=True, exist_ok=True)
-    if CFG.exists():
-        return json.loads(CFG.read_text(encoding="utf-8"))
-    folders = choose_folders()
-    if not folders:
-        sys.exit("No folders chosen.")
-    cfg = dict(folders=folders, key=secrets.token_hex(32), device=secrets.token_hex(4), version=VERSION)
+    cfg = json.loads(CFG.read_text(encoding="utf-8")) if CFG.exists() else None
+    if cfg is None or "--choose" in sys.argv:
+        folders = choose_folders()
+        if not folders:
+            sys.exit("No folders chosen.")
+        cfg = cfg or dict(key=secrets.token_hex(32), device=secrets.token_hex(4))
+        cfg["folders"] = folders
+    before = list(cfg["folders"])
+    cfg["folders"] = clean_folders(cfg["folders"]); cfg["version"] = VERSION
+    if len(cfg["folders"]) < len(before):
+        print(f"Removed {len(before) - len(cfg['folders'])} folder(s) already inside another chosen folder.")
     CFG.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+    for f in cfg["folders"]:
+        print("  monitoring:", f)
     return cfg
 
 
@@ -216,7 +237,9 @@ def scan(cfg, state, key, out_changes, out_attacks, quota):
             continue
         if st.st_size == 0 or st.st_size > MAX_FILE:
             continue
-        fid = hmac.new(key, p.lower().encode("utf-8", "ignore"), hashlib.sha256).hexdigest()[:16]
+        fid = hmac.new(key, norm(p).encode("utf-8", "ignore"), hashlib.sha256).hexdigest()[:16]
+        if fid in seen:
+            continue
         seen.add(fid)
         sig = [st.st_mtime_ns, st.st_size]
         old = state.get(fid)

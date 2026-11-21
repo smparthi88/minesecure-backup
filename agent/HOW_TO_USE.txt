@@ -26,6 +26,6 @@ Privacy
    - Nothing is uploaded automatically; you decide what to share.
    - Ransomware tests run only in memory; your files are never changed.
 
-To change the folders: delete Documents\MineSecure_Data\config.json and start again.
+To change the folders: close the agent, double-click CHANGE_FOLDERS.bat.
 To stop: close the window, and delete the "MineSecure Agent" shortcut from
    the Startup folder (Win+R -> shell:startup).
