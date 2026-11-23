@@ -1,0 +1,40 @@
+{
+  "model": "random_forest",
+  "features": "full",
+  "columns": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "threshold_rule": "quantile(val_benign, 0.995) floored at 0.5 (non-iforest)",
+  "threshold": 0.5,
+  "selection_criterion": "max validation F1 s.t. validation FPR <= 1%",
+  "val_F1": 0.9998666844420745,
+  "val_FPR": 0.0003255208333333333,
+  "split": {
+    "train": [
+      0.0,
+      0.6
+    ],
+    "val": [
+      0.6,
+      0.8
+    ],
+    "test": [
+      0.8,
+      1.0
+    ]
+  },
+  "train_rows": 12313,
+  "val_rows": 6822,
+  "code_commit": "e660b04f31265f85b45baf6fef7ffcb9dc9e07b2",
+  "frozen_at": "2026-11-23 14:28:16 Asia"
+}
