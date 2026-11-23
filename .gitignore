@@ -2,3 +2,4 @@ data/
 __pycache__/
 *.pyc
 results/transitions.pkl
+results/protocol_*.pkl

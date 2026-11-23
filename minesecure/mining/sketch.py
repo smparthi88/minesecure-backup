@@ -12,29 +12,26 @@ for ch in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=":
 WIN = 512
 
 
-def _entropy(counts, n):
+def _ent(counts, n):
     p = counts[counts > 0] / n
     return float(-(p * np.log2(p)).sum())
 
 
 def chunk_sketch(c: bytes):
-    a = np.frombuffer(c, dtype=np.uint8)
-    n = len(a)
+    a = np.frombuffer(c, dtype=np.uint8); n = len(a)
     if n == 0:
         return (0.0, 0.0, 0.0, 0.0)
-    counts = np.bincount(a, minlength=256)
-    ent = _entropy(counts, n)
-    # windowed entropy -> catches intermittent (partial) encryption
-    hi = 0; nw = 0
-    for i in range(0, n - WIN + 1, WIN):
-        w = np.bincount(a[i:i + WIN], minlength=256)
-        nw += 1
-        if _entropy(w, WIN) > 7.4:
-            hi += 1
-    hi_frac = hi / nw if nw else (1.0 if ent > 7.4 else 0.0)
-    b64 = float(B64[a].mean())
-    # chi-square uniformity per byte (encrypted ~1, compressed usually >1)
+    counts = np.bincount(a, minlength=256); e = _ent(counts, n)
+    nw = n // 512
+    if nw:
+        w = a[:nw * 512].reshape(nw, 512).astype(np.int64) + (np.arange(nw) * 256)[:, None]
+        wc = np.bincount(w.ravel(), minlength=nw * 256).reshape(nw, 256) / 512.0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            we = -np.nansum(np.where(wc > 0, wc * np.log2(wc), 0.0), axis=1)
+        hf = float((we > 7.4).mean())
+    else:
+        hf = 1.0 if e > 7.4 else 0.0
     exp = n / 256
-    chi = float(np.log10(1 + ((counts - exp) ** 2 / exp).sum() / 255))  # ~0.3 for random
+    chi = float(np.log10(1 + ((counts - exp) ** 2 / exp).sum() / 255))
     q = lambda x, s: round(round(x / s) * s, 3)
-    return (q(ent, 0.1), q(hi_frac, 0.05), q(b64, 0.05), q(chi, 0.05))
+    return (q(e, 0.1), q(hf, 0.05), q(float(B64[a].mean()), 0.05), q(chi, 0.05))

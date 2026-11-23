@@ -1,14 +1,12 @@
 """Chunking strategies: content-defined (FastCDC), fixed-size, and whole-file."""
 import hashlib
-from fastcdc import fastcdc
+from .gearcdc import chunks as _gear_chunks
 
 MIN, AVG, MAX = 2048, 8192, 65536
 
 
 def cdc_chunks(data: bytes, avg=AVG):
-    if not data:
-        return []
-    return [c.data for c in fastcdc(data, min_size=avg // 4, avg_size=avg, max_size=avg * 8, fat=True)]
+    return _gear_chunks(data) if data else []
 
 
 def fixed_chunks(data: bytes, size=AVG):
