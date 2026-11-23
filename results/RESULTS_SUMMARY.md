@@ -45,3 +45,36 @@ Throughput: CDC 922 MB/s, sketch 71 MB/s, AES-GCM 1,348 MB/s, **key server 47 ke
 - Results near 100% need a harder test: real ransomware-encrypted files (e.g. NapierOne dataset) and live department data.
 - Benign data are software repos; live office-document data from real users is needed.
 - Key-server throughput must be improved (batching / per-file keys / EC-OPRF).
+
+---
+# Leakage-free protocol (2026-11-23) — supersedes the detection/restore numbers above
+
+Split per repo by time: train 60% / validation 20% / test 20%. Attack examples generated
+separately per split (different seeds). Model family, feature set and threshold chosen on
+VALIDATION only (results/validation_model_selection.csv), frozen and committed
+(results/frozen_config.json, commit 1479cd8) BEFORE the single test run (results/test_run.json).
+Chunker and sketch are now identical to the live agent (tests/test_consistency.py).
+
+Selected on validation: Random Forest, all 11 features (tie with gradient boosting).
+Isolation Forest (unsupervised) was clearly weaker on validation (F1 0.53-0.71).
+
+## Test detection (3,477 real benign changes incl. 566 office/image files; 7,500 simulated attacks), 95% bootstrap CI
+| Method | FPR | FPR docx/pptx/png | Recall | F1 |
+|---|---|---|---|---|
+| Entropy > 7.5 | 15.5% [14.3, 16.7] | 95.2% | 39.8% | 0.541 [0.530, 0.553] |
+| Entropy delta > 1 | 0.14% [0.03, 0.28] | 0.18% | 80.8% | 0.893 [0.888, 0.899] |
+| **Ours (frozen RF)** | **0.12% [0.03, 0.23]** | **0.0%** | **99.97%** | **0.9996 [0.9993, 0.9999]** |
+
+## Unseen ransomware family (family removed from training)
+full 99.9%, stripe16 100%, header 100%, intermittent 97.3%, **base64 82.3%** (baseline 72-89%). FPR 0.1%.
+Honest weakness: base64-encoded ransomware is the hardest unseen family.
+
+## Unseen repository: F1 0.998-1.000, FPR 0-0.5% on every repo.
+
+## Restore, 225 scenarios (5 repos x 3 seeds x 3 victim fractions {10,50,90%} x 5 families), mean [95% CI]
+| Method | Files correct | Encrypted files restored | Legit updates lost |
+|---|---|---|---|
+| Latest snapshot | 62.8% [59.6, 65.9] | 100% | 0% |
+| Snapshot rollback (dedup-ratio) | 74.0% [71.7, 76.1] | 38.7% [32.0, 44.9] | 36.3% [32.3, 40.6] |
+| Per-file entropy | 75.6% [73.0, 78.1] | 60.8% [56.6, 64.7] | 2.6% [2.0, 3.3] |
+| **Ours** | **99.87% [99.84, 99.89]** | **0.01%** | **0.09% [0.07, 0.12]** |

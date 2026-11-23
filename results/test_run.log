@@ -1,0 +1,119 @@
+restore done: flask
+restore done: requests
+restore done: jekyll
+restore done: pydocx
+restore done: pandoc
+{
+ "latest_snapshot": {
+  "correct": {
+   "mean": 0.6280747824719687,
+   "ci95": [
+    0.5963958674293283,
+    0.6586467836602702
+   ]
+  },
+  "encrypted_restored": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "legit_lost": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ours": {
+  "correct": {
+   "mean": 0.9986666416303239,
+   "ci95": [
+    0.998390806338329,
+    0.9989333307145045
+   ]
+  },
+  "encrypted_restored": {
+   "mean": 7.651930290172474e-05,
+   "ci95": [
+    2.3897005655611696e-05,
+    0.00014047076629288073
+   ]
+  },
+  "legit_lost": {
+   "mean": 0.0009265586222176396,
+   "ci95": [
+    0.0006882657496250196,
+    0.0012000220666357356
+   ]
+  }
+ },
+ "per_file_entropy": {
+  "correct": {
+   "mean": 0.7561814761645369,
+   "ci95": [
+    0.7302531579527628,
+    0.7807526810100841
+   ]
+  },
+  "encrypted_restored": {
+   "mean": 0.607539119958501,
+   "ci95": [
+    0.5664375705112098,
+    0.6467339182890431
+   ]
+  },
+  "legit_lost": {
+   "mean": 0.025811955114131303,
+   "ci95": [
+    0.019608608389069696,
+    0.03261202321866561
+   ]
+  }
+ },
+ "snapshot_rollback": {
+  "correct": {
+   "mean": 0.7402126007803099,
+   "ci95": [
+    0.7165270360152052,
+    0.7610750187085837
+   ]
+  },
+  "encrypted_restored": {
+   "mean": 0.38666666666666666,
+   "ci95": [
+    0.32,
+    0.4488888888888889
+   ]
+  },
+  "legit_lost": {
+   "mean": 0.36271553513979865,
+   "ci95": [
+    0.32265181885347866,
+    0.40560862087910615
+   ]
+  }
+ },
+ "n_scenarios": 225
+}
+{
+ "test_benign": 3477,
+ "test_attack": 7500
+}
+ours {'FPR': np.float64(0.0012), 'FPR_highent': np.float64(0.0), 'recall': np.float64(0.9997), 'precision': 0.9995, 'F1': np.float64(0.9996)}
+baseline_entropy_gt_7.5 {'FPR': np.float64(0.155), 'FPR_highent': np.float64(0.9523), 'recall': np.float64(0.3976), 'precision': 0.8469, 'F1': np.float64(0.5411)}
+baseline_entropy_delta_gt_1 {'FPR': np.float64(0.0014), 'FPR_highent': np.float64(0.0018), 'recall': np.float64(0.8079), 'precision': 0.9992, 'F1': np.float64(0.8934)}
+       held_out  recall    FPR  baseline_dent_recall
+0          full   0.999  0.001                 0.887
+1  intermittent   0.973  0.001                 0.717
+2      stripe16   1.000  0.001                 0.873
+3        header   1.000  0.001                 0.799
+4        base64   0.823  0.001                 0.763
+  held_out_repo      F1  recall     FPR  precision
+0         flask  0.9997  0.9993  0.0000     1.0000
+1      requests  0.9990  0.9987  0.0036     0.9993
+2        jekyll  0.9983  1.0000  0.0054     0.9967
+3        pydocx  0.9993  0.9987  0.0000     1.0000
+4        pandoc  0.9997  1.0000  0.0009     0.9993
