@@ -1,0 +1,15 @@
+ours {'FPR': np.float64(0.0), 'FPR_highent': np.float64(0.0), 'recall': np.float64(0.9997), 'precision': 1.0, 'F1': np.float64(0.9999), 'recall_full': np.float64(1.0), 'recall_intermittent': np.float64(0.9986), 'recall_stripe16': np.float64(1.0), 'recall_header': np.float64(1.0), 'recall_base64': np.float64(1.0)}
+baseline_entropy_gt_7.5 {'FPR': np.float64(0.4484), 'FPR_highent': np.float64(0.7322), 'recall': np.float64(0.54), 'precision': 0.8576, 'F1': np.float64(0.6627), 'recall_full': np.float64(1.0), 'recall_intermittent': np.float64(0.5149), 'recall_stripe16': np.float64(0.645), 'recall_header': np.float64(0.5403), 'recall_base64': np.float64(0.0)}
+baseline_entropy_delta_gt_1 {'FPR': np.float64(0.0891), 'FPR_highent': np.float64(0.0393), 'recall': np.float64(0.2249), 'precision': 0.9266, 'F1': np.float64(0.3619), 'recall_full': np.float64(0.3932), 'recall_intermittent': np.float64(0.0792), 'recall_stripe16': np.float64(0.338), 'recall_header': np.float64(0.0523), 'recall_base64': np.float64(0.2617)}
+     ext  benign_FPR  recall  recall_full  recall_intermittent  recall_stripe16  recall_header  recall_base64
+0   .doc         0.0   0.998          1.0                 0.99              1.0            1.0            1.0
+1  .docx         0.0   1.000          1.0                 1.00              1.0            1.0            1.0
+2   .pdf         0.0   1.000          1.0                 1.00              1.0            1.0            1.0
+3   .ppt         0.0   1.000          1.0                 1.00              1.0            1.0            1.0
+4  .pptx         0.0   1.000          1.0                 1.00              1.0            1.0            1.0
+5   .xls         0.0   1.000          1.0                 1.00              1.0            1.0            1.0
+6  .xlsx         0.0   1.000          1.0                 1.00              1.0            1.0            1.0
+
+real	6m45.855s
+user	13m3.475s
+sys	0m12.082s

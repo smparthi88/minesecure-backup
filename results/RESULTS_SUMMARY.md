@@ -78,3 +78,16 @@ Honest weakness: base64-encoded ransomware is the hardest unseen family.
 | Snapshot rollback (dedup-ratio) | 74.0% [71.7, 76.1] | 38.7% [32.0, 44.9] | 36.3% [32.3, 40.6] |
 | Per-file entropy | 75.6% [73.0, 78.1] | 60.8% [56.6, 64.7] | 2.6% [2.0, 3.3] |
 | **Ours** | **99.87% [99.84, 99.89]** | **0.01%** | **0.09% [0.07, 0.12]** |
+
+---
+# External test: NapierOne original files (2026-11-24), frozen model, no re-tuning
+707 real files (100 each doc, docx, xls, xlsx, ppt, pptx; 107 pdf), never seen in training.
+Benign = 707 hard "overwrite" transitions (file replaced by another real file of the same type).
+Attacks = 3,535 (5 simulated families on each file).
+| Method | FPR | Recall | F1 |
+|---|---|---|---|
+| Entropy > 7.5 | 44.8% | 54.0% | 0.663 |
+| Entropy delta > 1 | 8.9% | 22.5% | 0.362 |
+| **Ours (frozen)** | **0.0%** | **99.97%** | **0.9999** |
+Per type: FPR 0% on all 7 types; recall >= 99% on every type and family.
+Note: attacks are still simulated; files encrypted by REAL ransomware (NapierOne strain subsets) are the next test.

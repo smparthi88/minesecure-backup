@@ -1,0 +1,185 @@
+{
+  "n_files": 707,
+  "n_benign": 707,
+  "n_attack": 3535,
+  "ours": {
+    "point": {
+      "FPR": 0.0,
+      "FPR_highent": 0.0,
+      "recall": 0.9997171145685997,
+      "precision": 1.0,
+      "F1": 0.999858537275428,
+      "recall_full": 1.0,
+      "recall_intermittent": 0.9985855728429985,
+      "recall_stripe16": 1.0,
+      "recall_header": 1.0,
+      "recall_base64": 1.0
+    },
+    "ci95": {
+      "FPR": [
+        0.0,
+        0.0
+      ],
+      "FPR_highent": [
+        0.0,
+        0.0
+      ],
+      "recall": [
+        0.9991430835982662,
+        1.0
+      ],
+      "precision": [
+        1.0,
+        1.0
+      ],
+      "F1": [
+        0.9995713581440114,
+        1.0
+      ]
+    }
+  },
+  "baseline_entropy_gt_7.5": {
+    "point": {
+      "FPR": 0.44837340876944837,
+      "FPR_highent": 0.7321867321867321,
+      "recall": 0.54002828854314,
+      "precision": 0.8575920934411501,
+      "F1": 0.6627321645547648,
+      "recall_full": 1.0,
+      "recall_intermittent": 0.5148514851485149,
+      "recall_stripe16": 0.6449787835926449,
+      "recall_header": 0.5403111739745403,
+      "recall_base64": 0.0
+    },
+    "ci95": {
+      "FPR": [
+        0.41083718401460245,
+        0.4838508189923284
+      ],
+      "FPR_highent": [
+        0.6882147478420388,
+        0.7754085661452347
+      ],
+      "recall": [
+        0.5242106941766377,
+        0.554932767148051
+      ],
+      "precision": [
+        0.8419847910597156,
+        0.871964725361154
+      ],
+      "F1": [
+        0.6488419446513299,
+        0.6762468487813627
+      ]
+    }
+  },
+  "baseline_entropy_delta_gt_1": {
+    "point": {
+      "FPR": 0.0891089108910891,
+      "FPR_highent": 0.03931203931203931,
+      "recall": 0.2248939179632249,
+      "precision": 0.9265734265734266,
+      "F1": 0.3619394491236057,
+      "recall_full": 0.3932107496463932,
+      "recall_intermittent": 0.07920792079207921,
+      "recall_stripe16": 0.33804809052333806,
+      "recall_header": 0.05233380480905234,
+      "recall_base64": 0.26166902404526166
+    },
+    "ci95": {
+      "FPR": [
+        0.07007811210737665,
+        0.11144452002803966
+      ],
+      "FPR_highent": [
+        0.02162708333333333,
+        0.05955705344246509
+      ],
+      "recall": [
+        0.2101283535759255,
+        0.23851381804215616
+      ],
+      "precision": [
+        0.9081744063806934,
+        0.9435263691885332
+      ],
+      "F1": [
+        0.3422319753399069,
+        0.3799019859146482
+      ]
+    }
+  },
+  "per_type": [
+    {
+      "ext": ".doc",
+      "benign_FPR": 0.0,
+      "recall": 0.998,
+      "recall_full": 1.0,
+      "recall_intermittent": 0.99,
+      "recall_stripe16": 1.0,
+      "recall_header": 1.0,
+      "recall_base64": 1.0
+    },
+    {
+      "ext": ".docx",
+      "benign_FPR": 0.0,
+      "recall": 1.0,
+      "recall_full": 1.0,
+      "recall_intermittent": 1.0,
+      "recall_stripe16": 1.0,
+      "recall_header": 1.0,
+      "recall_base64": 1.0
+    },
+    {
+      "ext": ".pdf",
+      "benign_FPR": 0.0,
+      "recall": 1.0,
+      "recall_full": 1.0,
+      "recall_intermittent": 1.0,
+      "recall_stripe16": 1.0,
+      "recall_header": 1.0,
+      "recall_base64": 1.0
+    },
+    {
+      "ext": ".ppt",
+      "benign_FPR": 0.0,
+      "recall": 1.0,
+      "recall_full": 1.0,
+      "recall_intermittent": 1.0,
+      "recall_stripe16": 1.0,
+      "recall_header": 1.0,
+      "recall_base64": 1.0
+    },
+    {
+      "ext": ".pptx",
+      "benign_FPR": 0.0,
+      "recall": 1.0,
+      "recall_full": 1.0,
+      "recall_intermittent": 1.0,
+      "recall_stripe16": 1.0,
+      "recall_header": 1.0,
+      "recall_base64": 1.0
+    },
+    {
+      "ext": ".xls",
+      "benign_FPR": 0.0,
+      "recall": 1.0,
+      "recall_full": 1.0,
+      "recall_intermittent": 1.0,
+      "recall_stripe16": 1.0,
+      "recall_header": 1.0,
+      "recall_base64": 1.0
+    },
+    {
+      "ext": ".xlsx",
+      "benign_FPR": 0.0,
+      "recall": 1.0,
+      "recall_full": 1.0,
+      "recall_intermittent": 1.0,
+      "recall_stripe16": 1.0,
+      "recall_header": 1.0,
+      "recall_base64": 1.0
+    }
+  ]
+}

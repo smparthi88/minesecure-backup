@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 results/transitions.pkl
 results/protocol_*.pkl
+results/external_*.pkl
