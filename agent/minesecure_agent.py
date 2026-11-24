@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "1.2"
+VERSION = "1.3"
 SCAN_EVERY_SEC = 300            # scan every 5 minutes
 MAX_FILE = 30 * 1024 * 1024     # skip files > 30 MB
 ATTACK_SAMPLES_PER_DAY = 40     # in-memory ransomware simulations per day
@@ -219,9 +219,14 @@ def load_cfg():
 
 
 def walk(folders):
+    own = norm(OUT)  # never record the agent's own output folder
     for base in folders:
         for root, dirs, files in os.walk(base):
-            dirs[:] = [d for d in dirs if d.lower() not in SKIP_DIRS and not d.startswith(".")]
+            if norm(root) == own or norm(root).startswith(own + os.sep):
+                dirs[:] = []
+                continue
+            dirs[:] = [d for d in dirs if d.lower() not in SKIP_DIRS and not d.startswith(".")
+                       and norm(os.path.join(root, d)) != own]
             for f in files:
                 if f.startswith(SKIP_PREFIX) or os.path.splitext(f)[1].lower() in SKIP_EXT:
                     continue
