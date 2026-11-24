@@ -91,3 +91,22 @@ Attacks = 3,535 (5 simulated families on each file).
 | **Ours (frozen)** | **0.0%** | **99.97%** | **0.9999** |
 Per type: FPR 0% on all 7 types; recall >= 99% on every type and family.
 Note: attacks are still simulated; files encrypted by REAL ransomware (NapierOne strain subsets) are the next test.
+
+---
+# REAL ransomware test: NapierOne strain subsets (2026-11-24), frozen model, no re-tuning
+7 live strains (Dharma, Maze, Netwalker, NotPetya, Phobos, Ryuk, Sodinokibi) encrypting real
+doc/docx/xls/xlsx/ppt/pptx/pdf files; each matched to its NapierOne original by sequence number.
+Ground truth "attacked": differs from original AND (a ciphertext-like 512-B window, entropy >= 7, or
+original header destroyed). 614 attacked files; 2 NotPetya files left essentially untouched (not flagged).
+
+| Method | Recall on 614 real-ransomware files |
+|---|---|
+| Entropy > 7.5 | 85.7% |
+| Entropy delta > 1 | 28.5% |
+| **Ours (frozen)** | **99.0% (608/614)**; 100% on docx, xls, xlsx, pptx, pdf; 94.3% on doc |
+Per strain: NotPetya 100%, all others 98.8%. False alarm on NapierOne benign overwrites: 0% (earlier test).
+
+All 6 misses are the same file (0010-doc.doc, one per strain): fully encrypted (entropy 8.0, header
+destroyed) but 13% SMALLER than the original we hold, score 0.487 vs threshold 0.5. Cause: our attack
+simulator never shrinks files, so the model learned "file shrank => benign". Limitation to report;
+future work: add a compress-then-encrypt family to the simulator (must be evaluated on NEW data).

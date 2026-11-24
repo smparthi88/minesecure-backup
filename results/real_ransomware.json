@@ -1,0 +1,187 @@
+{
+  "total_encrypted": 614,
+  "total_untouched": 2,
+  "recall_ours": 0.990228013029316,
+  "recall_entropy_gt_7_5": 0.8566775244299675,
+  "recall_entropy_delta": 0.28501628664495116,
+  "flagged_untouched": 0,
+  "per_strain": [
+    {
+      "strain": "DHARMA",
+      "encrypted_files": 86,
+      "untouched_files": 0,
+      "renamed": 1.0,
+      "median_size_ratio": 1.001728104457992,
+      "recall_ours": 0.9883720930232558,
+      "recall_entropy_gt_7_5": 0.7790697674418605,
+      "recall_entropy_delta": 0.27906976744186046
+    },
+    {
+      "strain": "MAZE",
+      "encrypted_files": 86,
+      "untouched_files": 0,
+      "renamed": 1.0,
+      "median_size_ratio": 1.0003984378622017,
+      "recall_ours": 0.9883720930232558,
+      "recall_entropy_gt_7_5": 1.0,
+      "recall_entropy_delta": 0.3488372093023256
+    },
+    {
+      "strain": "NETWALKER",
+      "encrypted_files": 86,
+      "untouched_files": 0,
+      "renamed": 1.0,
+      "median_size_ratio": 1.0005012267303108,
+      "recall_ours": 0.9883720930232558,
+      "recall_entropy_gt_7_5": 0.6395348837209303,
+      "recall_entropy_delta": 0.12790697674418605
+    },
+    {
+      "strain": "NOTPETYA",
+      "encrypted_files": 98,
+      "untouched_files": 2,
+      "renamed": 0.0,
+      "median_size_ratio": 1.0000217558106754,
+      "recall_ours": 1.0,
+      "recall_entropy_gt_7_5": 0.8061224489795918,
+      "recall_entropy_delta": 0.2653061224489796
+    },
+    {
+      "strain": "PHOBOS",
+      "encrypted_files": 86,
+      "untouched_files": 0,
+      "renamed": 1.0,
+      "median_size_ratio": 1.001755636391227,
+      "recall_ours": 0.9883720930232558,
+      "recall_entropy_gt_7_5": 0.7790697674418605,
+      "recall_entropy_delta": 0.27906976744186046
+    },
+    {
+      "strain": "RYUK",
+      "encrypted_files": 86,
+      "untouched_files": 0,
+      "renamed": 1.0,
+      "median_size_ratio": 1.0004305242989349,
+      "recall_ours": 0.9883720930232558,
+      "recall_entropy_gt_7_5": 1.0,
+      "recall_entropy_delta": 0.3488372093023256
+    },
+    {
+      "strain": "SODINOKIBI",
+      "encrypted_files": 86,
+      "untouched_files": 0,
+      "renamed": 1.0,
+      "median_size_ratio": 1.0003501423637533,
+      "recall_ours": 0.9883720930232558,
+      "recall_entropy_gt_7_5": 1.0,
+      "recall_entropy_delta": 0.3488372093023256
+    }
+  ],
+  "per_type": [
+    {
+      "ext": ".doc",
+      "n": 106,
+      "recall_ours": 0.9433962264150944,
+      "recall_entropy_gt_7_5": 0.839622641509434,
+      "recall_entropy_delta": 0.8584905660377359
+    },
+    {
+      "ext": ".docx",
+      "n": 107,
+      "recall_ours": 1.0,
+      "recall_entropy_gt_7_5": 0.9626168224299065,
+      "recall_entropy_delta": 0.0
+    },
+    {
+      "ext": ".pdf",
+      "n": 101,
+      "recall_ours": 1.0,
+      "recall_entropy_gt_7_5": 0.8811881188118812,
+      "recall_entropy_delta": 0.0297029702970297
+    },
+    {
+      "ext": ".pptx",
+      "n": 101,
+      "recall_ours": 1.0,
+      "recall_entropy_gt_7_5": 0.7425742574257426,
+      "recall_entropy_delta": 0.0594059405940594
+    },
+    {
+      "ext": ".xls",
+      "n": 99,
+      "recall_ours": 1.0,
+      "recall_entropy_gt_7_5": 0.7070707070707071,
+      "recall_entropy_delta": 0.7575757575757576
+    },
+    {
+      "ext": ".xlsx",
+      "n": 100,
+      "recall_ours": 1.0,
+      "recall_entropy_gt_7_5": 1.0,
+      "recall_entropy_delta": 0.0
+    }
+  ],
+  "archives": {
+    "DHARMA": {
+      "members": 101,
+      "unmatched_or_notes": 15
+    },
+    "MAZE": {
+      "members": 101,
+      "unmatched_or_notes": 15
+    },
+    "NETWALKER": {
+      "members": 101,
+      "unmatched_or_notes": 15
+    },
+    "NOTPETYA": {
+      "members": 101,
+      "unmatched_or_notes": 1
+    },
+    "PHOBOS": {
+      "members": 101,
+      "unmatched_or_notes": 15
+    },
+    "RYUK": {
+      "members": 101,
+      "unmatched_or_notes": 15
+    },
+    "SODINOKIBI": {
+      "members": 101,
+      "unmatched_or_notes": 15
+    }
+  },
+  "frozen_commit": "e660b04f31265f85b45baf6fef7ffcb9dc9e07b2",
+  "missed_examples": [
+    {
+      "strain": "DHARMA",
+      "file": "0010-doc.doc.id-BCE5B8AB.[iq200@tutanota.com].iq20",
+      "size_ratio": 0.8675704656862745
+    },
+    {
+      "strain": "MAZE",
+      "file": "0010-doc.doc.kwsA5",
+      "size_ratio": 0.8678002450980392
+    },
+    {
+      "strain": "NETWALKER",
+      "file": "0010-doc.doc.c924ca",
+      "size_ratio": 0.8678385416666666
+    },
+    {
+      "strain": "PHOBOS",
+      "file": "0010-doc.doc.id[0481FA80-1096].[lockhelp@qq.com].acute",
+      "size_ratio": 0.8676853553921569
+    },
+    {
+      "strain": "RYUK",
+      "file": "0010-doc.doc.RYK",
+      "size_ratio": 0.8682981004901961
+    },
+    {
+      "strain": "SODINOKIBI",
+      "file": "0010-doc.doc.wiyn0sx9jt",
+      "size_ratio": 0.8671875
+    }
+  ]
+}
