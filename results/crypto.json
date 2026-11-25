@@ -1,7 +1,7 @@
 {
   "files_put": 2879,
   "MB_put": 62.978004,
-  "put_MBps": 1.015301041225523,
+  "put_MBps": 7.4202341598396195,
   "roundtrip_ok": true,
   "cross_client_dedup": true,
   "pow_honest_pass": true,
@@ -10,8 +10,8 @@
   "stored_MB": 13.458718,
   "bench_MB": 4.208733,
   "chunks": 443,
-  "cdc_MBps": 7.060828072922174,
-  "sketch_MBps": 72.0145298430283,
-  "keygen_per_s": 35.99210949145984,
-  "aesgcm_MBps": 1724.9077249200702
+  "cdc_MBps": 5.7541511244730374,
+  "sketch_MBps": 70.72681460327736,
+  "keygen_per_s": 879.4671690182844,
+  "aesgcm_MBps": 1541.0480713079003
 }

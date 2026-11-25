@@ -1,0 +1,14 @@
+{
+  "chunks": 1000,
+  "cores": 2,
+  "v1_plain_keys_per_s": 40.00264067671781,
+  "v1_requests": 1000,
+  "v2_crt_gmp_keys_per_s": 793.1512254629845,
+  "v2_single_requests": 1000,
+  "v2_batched_keys_per_s": 896.9096320296743,
+  "v2_batched_requests": 1,
+  "server_sign_1core_per_s": 1096.6647079211523,
+  "server_sign_2core_per_s": 1354.1387636500606,
+  "keys_identical": true,
+  "speedup_client_end_to_end": 22.421260618219396
+}

@@ -35,10 +35,11 @@ class BackupStore:
 
     def put(self, path, version, data: bytes):
         tags, lens, sks, keys = [], [], [], []
-        for c in self.chunker(data):
-            f = fp(c)
+        chunks = self.chunker(data)
+        # one batched key-server request per file (only for chunks not yet keyed)
+        allkeys = self.mle.keys_for([fp(c) for c in chunks]) if self.encrypt else [None] * len(chunks)
+        for c, k in zip(chunks, allkeys):
             if self.encrypt:
-                k = self.mle.key_for(f)
                 ct = self.mle.encrypt(k, c)
             else:
                 k, ct = None, c

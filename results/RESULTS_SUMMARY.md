@@ -39,12 +39,12 @@ Vs periodic with the same number of backups: 90-99.9% less data-at-risk.
 
 ## 5. Security / correctness checks
 Byte-exact round trip of 2,879 encrypted files: PASS. Cross-client dedup: PASS. PoW honest: PASS, cheater: REJECTED.
-Throughput: CDC 922 MB/s, sketch 71 MB/s, AES-GCM 1,348 MB/s, **key server 47 keys/s (bottleneck, to optimise)**.
+Throughput (2 cores): CDC 5.8 MB/s, sketch 71 MB/s, AES-GCM 1,541 MB/s. **Key server v2 (CRT + GMP + one batched request per file): 897 keys/s vs 40 keys/s plain (22x), byte-identical keys; end-to-end first-time ingestion 7.4 MB/s (was 1.0 MB/s).** See keyserver_bench.json.
 
 ## Caveats before writing
 - Results near 100% need a harder test: real ransomware-encrypted files (e.g. NapierOne dataset) and live department data.
 - Benign data are software repos; live office-document data from real users is needed.
-- Key-server throughput must be improved (batching / per-file keys / EC-OPRF).
+- Key server: done (v2, 22x). Chunker is now the slowest stage.
 
 ---
 # Leakage-free protocol (2026-11-23) — supersedes the detection/restore numbers above
