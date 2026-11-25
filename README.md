@@ -27,7 +27,7 @@ all with random key footers) is reproduced with AES-CTR on our own copies; no ma
 ## Reproduce
 
 ```bash
-pip install fastcdc cryptography scikit-learn pandas numpy
+pip install -r requirements.txt
 for r in pallets/flask psf/requests jekyll/jekyll python-openxml/python-docx jgm/pandoc; do
   git clone --no-checkout https://github.com/$r.git data/$(basename $r); done
 mv data/python-docx data/pydocx
