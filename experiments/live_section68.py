@@ -47,7 +47,13 @@ def read_events(folder, t_end=None, dev=None):
         if t_end is None or e["t"] < t_end:
             ev.append(e)
     dev = dev or ev[-1]["dev"]
-    return [e for e in ev if e["dev"] == dev], dev
+    ev = [e for e in ev if e["dev"] == dev]
+    seen, out = set(), []
+    for e in ev:  # drop deletions of files tracked under an older key (not this device's files)
+        if e["kind"] == "delete" and e["fid"] not in seen:
+            continue
+        seen.add(e["fid"]); out.append(e)
+    return out, dev
 
 
 def collection_stats(ev):
