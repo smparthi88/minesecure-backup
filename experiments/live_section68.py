@@ -35,7 +35,9 @@ def _ci(x, stat, n=1000):
     return [float(np.quantile(b, 0.025)), float(np.quantile(b, 0.975))]
 
 
-def read_events(folder, t_end=None):
+def read_events(folder, t_end=None, dev=None):
+    """Events of one device key. A new config.json (new key) starts a new device id whose
+    keyed hashes cannot be linked to the old ones, so only the latest device is analysed."""
     ev = []
     for line in open(Path(folder) / "changes.jsonl", encoding="utf-8"):
         try:
@@ -44,7 +46,8 @@ def read_events(folder, t_end=None):
             continue  # a line cut by a power-off
         if t_end is None or e["t"] < t_end:
             ev.append(e)
-    return ev
+    dev = dev or ev[-1]["dev"]
+    return [e for e in ev if e["dev"] == dev], dev
 
 
 def collection_stats(ev):
@@ -79,13 +82,13 @@ def storage(ev):
                 file_hash_ratio=total / max(fh, 1), cdc_ratio=total / max(cdc, 1))
 
 
-def detection(folder, ev_t_end):
+def detection(folder, ev_t_end, dev):
     import pandas as pd
     from protocol import fit, score, load_or_build
     cfg = json.loads((ROOT / "results" / "frozen_config.json").read_text())
     tr = load_or_build(None, None, "train"); cols = cfg["columns"]
     model = fit(cfg["model"], np.stack(tr.feat.values)[:, cols], tr.label.values)
-    rows = [r for r in load_transitions(folder) if ev_t_end is None or r["t"] < ev_t_end]
+    rows = [r for r in load_transitions(folder) if r["dev"] == dev and (ev_t_end is None or r["t"] < ev_t_end)]
     df = pd.DataFrame(rows)
     if df.empty:
         return dict(note="no transitions")
@@ -162,9 +165,9 @@ def to_md(r):
 
 def main(folder, end_date=None):
     t_end = time.mktime(time.strptime(end_date, "%Y-%m-%d")) + DAY if end_date else None
-    ev = read_events(folder, t_end)
-    r = dict(collection=collection_stats(ev), storage=storage(ev),
-             detection=detection(folder, t_end), trigger=trigger(ev))
+    ev, dev = read_events(folder, t_end)
+    r = dict(device=dev, collection=collection_stats(ev), storage=storage(ev),
+             detection=detection(folder, t_end, dev), trigger=trigger(ev))
     out = ROOT / "results"
     json.dump(r, open(out / "live_section68.json", "w"), indent=2, default=float)
     md = to_md(r); (out / "live_section68.md").write_text(md, encoding="utf-8"); print(md)
