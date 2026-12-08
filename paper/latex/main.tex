@@ -1,0 +1,677 @@
+%% Manuscript for submission to Computers & Security (Elsevier)
+%% Compile: pdflatex main && pdflatex main
+\documentclass[preprint,12pt,a4paper]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}          % Times New Roman text and maths
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{setspace}
+\usepackage{newunicodechar}
+\usepackage{lineno}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\onehalfspacing
+\linenumbers                   % line numbers for review; remove for the final version
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{τ}{\ensuremath{\tau}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{χ}{\ensuremath{\chi}}
+\newunicodechar{²}{\ensuremath{^{2}}}
+\newunicodechar{¹}{\ensuremath{^{1}}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+
+\biboptions{numbers,sort&compress}
+\journal{Computers \& Security}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Mining-Driven Secure Deduplicated Backup with Ransomware-Aware Restore Point Selection}
+
+\author[jj]{S. Parthiban\corref{cor1}}
+\ead{smparthi88@gmail.com}
+\author[srit]{Jim Mathew Philip}
+\ead{jimphilip220@gmail.com}
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[jj]{organization={Department of Information Technology, JJ College of Engineering and Technology},
+            city={Tiruchirappalli},
+            postcode={621 215},
+            state={Tamil Nadu},
+            country={India}}
+\affiliation[srit]{organization={Department of Computer Science and Engineering, Sri Ramakrishna Institute of Technology},
+            city={Coimbatore},
+            postcode={641 010},
+            state={Tamil Nadu},
+            country={India}}
+
+\begin{abstract}
+Backups are the last line of defense against ransomware; however, a backup system that silently stores encrypted files and later restores them provides no protection. Existing secure-deduplication schemes protect confidentiality but are blind to ransomware, and existing ransomware detectors rely on whole-file entropy or snapshot-level deduplication ratios that raise false alarms on naturally compressed documents and miss partial (intermittent) encryption.
+
+We present a mining-driven secure deduplicated backup framework with three components. First, content-defined chunking with server-aided message-locked encryption and Merkle-tree proof-of-ownership ensures cross-user deduplication while resisting offline brute-force and side-channel attacks. Second, a change miner classifies every file-version transition as benign or ransomware using only metadata the backup server already holds: chunk-level deduplication novelty, size change, header change, and coarse client-side statistical sketches, all measured relative to the file's own history. Third, a per-file restore selector returns each file to its last clean version instead of rolling back a whole snapshot.
+
+We evaluated 929 MB of real version histories from five public repositories (220 snapshots, about 78,000 file versions including Word, PowerPoint, and ODT documents) under a leakage-free temporal train/validation/test protocol with a frozen configuration. On the held-out test split, the detector reached F1 = 0.9996 (95\% CI 0.9993--0.9999) at a 0.12\% false-alarm rate and 0\% false alarms on office and image files, against F1 = 0.893 for the best entropy baseline. It maintained 97--100\% recall on four of five ransomware families withheld from training (82\% on base64-encoded output). On 614 files encrypted by seven real ransomware strains (Dharma, Maze, Netwalker, NotPetya, Phobos, Ryuk, and Sodinokibi) from the NapierOne corpus, the frozen model detected 99.0\% versus 85.7\% for an entropy threshold. Across 225 attack scenarios, per-file restore recovered 99.87\% of files correctly and lost 0.09\% of legitimate updates, versus 36.3\% lost by snapshot rollback. Content-defined chunking stores the data in 7.39× less space versus 4.48× for file-level hashing, and encryption added 0.3\%. Code, protocol, and a privacy-preserving data-collection agent are released for reproducibility.
+\end{abstract}
+
+\begin{highlights}
+\item Content-defined chunks save 7.39$\times$ storage while the server never sees plaintext
+\item Server-side change miner flags ransomware edits at F1 0.9996 and 0.12\% FPR
+\item Detects 99.0\% of files encrypted by seven real ransomware strains
+\item Per-file restore loses 0.09\% of legitimate edits; snapshot rollback loses 36.3\%
+\item Need-based trigger needs 20\%--97\% fewer backups; code and agent are released
+\end{highlights}
+
+\begin{keyword}
+secure deduplication \sep ransomware detection \sep backup and recovery \sep data mining \sep message-locked encryption \sep restore point selection
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}\label{sec:1}
+
+A backup helps only if the version it restores is clean. Ransomware encrypts user files in place; the next scheduled backup then stores the encrypted copies, and a later restore can bring them straight back. Organizations therefore need backup systems that are storage-efficient, confidential, and able to determine which stored version is the last good one.
+
+Ransomware remains a pressing threat to universities and colleges: in a 2025 survey of 441 educational institutions hit by ransomware, data were encrypted in 58\% of attacks on higher-education providers, and only 47\% of those whose data were encrypted restored it from backups, down from 78\% the previous year \cite{r19}.
+
+This work grew out of a practical problem in engineering colleges where we have worked. Faculty members keep their teaching and accreditation records, such as internal assessment question papers, course outcome documents, attainment sheets, timetables, and NAAC/NBA evidence, on their own laptops. When a faculty member is relieved, these files have to be backed up and handed over, and the same problems recur: files go missing, older versions are restored instead of the latest ones, nobody can tell which copy is current, and records have to be searched for at audit time.
+
+Three lines of prior work each solve part of this problem. Secure deduplication \cite{r1,r2,r3,r4} removes duplicate data across versions and users while encrypting them, but treats every new version as equally trustworthy. Ransomware detectors \cite{r5,r6,r7,r8,r9,r10} watch file-system activity or file entropy; however, they flag ordinary compressed documents (docx, xlsx, pptx, pdf, and images are already high-entropy) and miss intermittent encryption, which encrypts only small slices of each file \cite{r11}. Backup products and patents \cite{r12,r13} use snapshot-level deduplication ratios or entropy to select a restore point; however, they roll back the entire snapshot, discarding legitimate work done after the attack.
+
+The gap is a detector that works inside an encrypted, deduplicated backup store --- where the server never sees plaintext --- that is robust to compressed documents and partial encryption, and that chooses a clean version per file. We close it by treating the backup's own deduplication metadata as a data-mining signal. When a file is edited, most of its chunks are reused; when it is encrypted, almost none are, and the new chunks look statistically random. These signals are available on the server at no extra cost and can be compared with each file's own history.
+
+Our contributions are:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{A secure deduplicated backup design} combining content-defined chunking, server-aided message-locked encryption and Merkle-tree proof-of-ownership, with quantised client-side sketches that reveal the kind of content but not the content (Section~\ref{sec:4}).
+\item
+  \textbf{A history-relative change miner} that classifies each file-version transition from server-held metadata alone and stays accurate on naturally high-entropy office files and on intermittent, header-only and base64-encoded encryption (Sections~\ref{sec:4} and~\ref{sec:6}).
+\item
+  \textbf{Per-file clean restore-point selection}, which restores encrypted files to their last clean version while keeping legitimate updates to other files (Section~\ref{sec:6}).
+\item
+  \textbf{A leakage-free evaluation} on real version histories, with model selection on a validation split, a configuration frozen in version control before a single test run, generalisation tests on unseen ransomware families and unseen repositories, and an external test on 614 files encrypted by seven real ransomware strains (Section~\ref{sec:5} and 6).
+\item
+  \textbf{Open, reproducible artefacts}: the implementation, experiment scripts, and a privacy-preserving agent that collects change statistics from real user machines without file contents leaving the device.
+\end{enumerate}
+
+Section~\ref{sec:2} reviews related work, Section~\ref{sec:3} states the system and threat model, Section~\ref{sec:4} describes the framework, Section~\ref{sec:5} the experimental setup, Section~\ref{sec:6} the results, Section~\ref{sec:7} the security analysis, Section~\ref{sec:8} limitations, and Section~\ref{sec:9} concludes.
+
+\section{Related Work}\label{sec:2}
+
+No prior system combines encrypted deduplication, history-relative ransomware detection, and per-file restore; the table at the end of this section places our work against each line.
+
+\textbf{Secure deduplication.} Message-locked encryption (MLE) derives the key from the message so that equal plaintexts give equal ciphertexts and can still be deduplicated \cite{r1}. Plain convergent encryption is open to offline brute-force attacks on predictable files; DupLESS moves key derivation to a rate-limited key server through an oblivious PRF \cite{r2}. Client-side deduplication leaks whether a file is already stored, a side channel shown by Harnik et al. \cite{r4}, and proofs of ownership with Merkle trees stop a client that knows only a file's hash from claiming it \cite{r3}. Content-defined chunking, such as FastCDC, finds duplicate regions inside changed files \cite{r14}. These schemes protect confidentiality and storage but treat every new version as trustworthy.
+
+\textbf{Ransomware detection on the host.} CryptoLock \cite{r5}, UNVEIL \cite{r6}, and ShieldFS \cite{r7} monitor file-system activity and flag processes that write many high-entropy files. Recent systems reduce I/O overhead with multi-stage pipelines \cite{r16} or target industrial hosts \cite{r17}, and SHIELD learns deep file-system features independent of the host \cite{r18}. All run on the victim machine, which the attacker controls once compromised.
+
+\textbf{Ransomware detection in backup and cloud storage.} Lee et al. compared the entropy of a new file version with its backup before synchronization and classified infected files using machine learning \cite{r8,r9}. ROFBS backs up files as soon as they are opened and pairs this with a detection model \cite{r10}. Commercial patents compute file entropy during backup \cite{r12} or train machine-learning anomaly models on changes in snapshot metadata \cite{r13}. These approaches read plaintext; therefore, they do not fit an encrypted deduplicated store, and whole-file entropy cannot separate encrypted files from naturally compressed office documents.
+
+\textbf{Evasive encryption.} Since 2021, LockFile, BlackCat, Play, Black Basta, and others encrypt only part of each file --- every other 16 bytes, the header, or N bytes every Y bytes --- to run faster and evade entropy and chi-square tests \cite{r11}. Encoding ciphertext as base64 likewise lowers byte entropy to approximately 6 bits. Our evaluation includes all these behaviors.
+
+\textbf{Datasets.} NapierOne provides real files of 44 types and subsets encrypted by live ransomware strains, built for reproducible ransomware research \cite{r15}, and we used it as an external test.
+
+\textbf{Our earlier work.} In a companion study, we proposed a deep-reinforcement-learning framework for edge--cloud backup that learns access patterns with a self-organizing map, chooses backup nodes and replica placement with DRL, prefetches data with an LSTM--Transformer predictor, and rates node reliability with blockchain-based trust management \cite{r20}. That work decides where and when to back up; the present work decides whether what was backed up is clean and which version to restore. The two are complementary: the change miner and restore selector can run on the storage tier that the DRL framework schedules.
+
+\begin{table}[!htbp]
+\centering
+\caption{Positioning of this work against prior lines of research.}\label{tab:1}
+\small
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2309}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1395}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1572}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1437}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1621}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Work
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Works on encrypted dedup store
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Robust to compressed office files
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Handles intermittent / base64
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Restore granularity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Real-ransomware test
+\end{minipage} \\
+\midrule
+DupLESS, MLE, PoW \cite{r1,r2,r3} & yes & n/a & n/a & none & no \\
+CryptoLock, UNVEIL, ShieldFS \cite{r5,r6,r7} & no (host) & partly & no & none & yes \\
+Lee et al. \cite{r8,r9} & no (plaintext) & no & no & per file & yes \\
+ROFBS \cite{r10} & no & n/a & no & per file & yes \\
+Entropy / snapshot patents \cite{r12,r13} & no & no & no & snapshot & not reported \\
+\textbf{This work} & \textbf{yes} & \textbf{yes (0\% FPR on docx/pptx/png)} & \textbf{yes} & \textbf{per file} & \textbf{yes (7 strains)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System and Threat Model}\label{sec:3}
+
+The backup server is trusted to store and serve data but not to read it, and the ransomware is assumed to control the client but not the server or key server.
+
+\textbf{Actors.} A \emph{client} (a user's laptop or a department file share) runs the backup agent. A \emph{storage server} holds ciphertext chunks, per-version manifests, and per-chunk sketches. A \emph{key server} holds an RSA key and answers blinded key requests; it never sees chunk fingerprints. Several clients may share one storage server; therefore, deduplication works across users.
+
+\textbf{Trust assumptions.} The storage server is honest-but-curious: it follows the protocol but may attempt to learn file contents from what it stores. The key server does not collude with the storage server and rate-limits queries per client. The client is honest until infected.
+
+\textbf{Ransomware model.} After infection, ransomware runs with the user's privileges on the client. It can read and overwrite any user file and may rename it, append a footer, encrypt the entire file, only its header, every other 16 bytes, N bytes every Y bytes, or emit base64-encoded ciphertext. It cannot modify versions already committed to the storage server, which keeps versions immutable for a retention period. It may keep the backup agent running so that encrypted files are backed up, which is the case the framework must handle.
+
+\textbf{Goals.}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \emph{Storage efficiency}: store each distinct chunk once across versions and users.
+\item
+  \emph{Confidentiality}: the storage server learns no plaintext beyond equality of chunks and coarse sketch classes; offline brute-force on predictable files is not possible.
+\item
+  \emph{Detection}: flag file-version transitions written by ransomware, with a false-alarm rate low enough for routine use on documents that are naturally high-entropy.
+\item
+  \emph{Recovery}: return every affected file to its last clean version while keeping legitimate edits to unaffected files.
+\item
+  \emph{Timeliness}: back up when work actually changes rather than on a fixed clock, reducing data at risk.
+\end{enumerate}
+
+\textbf{Out of scope.} Ransomware that deletes or encrypts versions on the server (prevented by immutability), attacks on the key server, and data exfiltration before encryption.
+
+\section{Proposed Framework}\label{sec:4}
+
+The framework turns metadata that a deduplicating backup already produces into a ransomware signal; therefore, detection costs almost nothing extra and works on encrypted data. Fig.~\ref{fig:1} shows the components and data each component sees.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1.png}
+\caption{Architecture of the framework: the client chunks, sketches and encrypts; the key server signs blinded hashes; the storage server deduplicates and runs the change miner and restore selector.}\label{fig:1}
+\end{figure}
+
+Sections~\ref{sec:4.1}--\ref{sec:4.6} describe each component.
+
+\subsection{Content-defined chunking and deduplication}\label{sec:4.1}
+
+Each file version is split into chunks with a gear rolling hash and FastCDC-style normalized chunking (minimum 2 KB, average 8 KB, maximum 64 KB) \cite{r14}. A boundary is placed where the top bits of the 64-bit gear fingerprint are zero, using a stricter 15-bit mask before the average size and a looser 11-bit mask after it, so that chunk sizes concentrate near 8 KB. Because boundaries depend on content, inserting bytes into a document shifts only nearby boundaries, and most chunks are reused. Each chunk receives an SHA-256 fingerprint; a version is stored as a manifest: the ordered list of chunk tags, chunk lengths, and sketches.
+
+\subsection{Server-aided message-locked encryption and proof of ownership}\label{sec:4.2}
+
+For each chunk c with fingerprint h = SHA-256(c), the client obtains its key through an RSA-based oblivious PRF, similar to DupLESS \cite{r2}. Using the key server's public key (N, e), the client picks a random r, sends the blinded value below, and unblinds the signature it receives:
+
+\begin{equation}
+\begin{aligned}
+x &= H(h)\, r^{e} \bmod N,\\
+s &= \bigl(x^{d} \bmod N\bigr)\, r^{-1} \bmod N = H(h)^{d} \bmod N,\\
+K_c &= \mathrm{SHA256}(s).
+\end{aligned}
+\label{eq:oprf}
+\end{equation}
+
+The key server never sees h, and nobody can derive $K_c$ offline, which defeats the brute-force attack on plain convergent encryption. The chunk is encrypted with AES-256-GCM under $K_c$ with a nonce derived from $K_c$, so equal chunks produce equal ciphertexts and the server deduplicates by the tag SHA-256(ciphertext). Before a client may claim a file already stored (client-side deduplication), the server challenges it on k random leaves of the file's Merkle tree \cite{r3}; a client that knows only the root cannot answer.
+
+\subsection{Client-side statistical sketches}\label{sec:4.3}
+
+Before encryption, the client computes four statistics per chunk and rounds them coarsely: Shannon entropy (to 0.1 bit), the share of 512-byte windows whose entropy exceeds 7.4 bits (to 0.05), the share of bytes in the base64 alphabet (to 0.05), and a normalized chi-square uniformity score (to 0.05). The windowed share exposes intermittent encryption that whole-chunk entropy averages away; the base64 share exposes encoded ciphertext. These rounded classes indicate the type of content a chunk is (text-like, compressed, or random), but not what it says.
+
+\subsection{History-relative change miner}\label{sec:4.4}
+
+For every file whose manifest changes between versions v−1 and v, the server computes 11 features from the two manifests alone. New chunks are those whose tags do not appear in version v−1.
+
+\begin{table}[!htbp]
+\centering
+\caption{Transition features computed by the change miner.}\label{tab:2}
+\small
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1987}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4401}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3612}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Feature
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Definition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Why it matters
+\end{minipage} \\
+\midrule
+novelty & bytes in new chunks / file size & edits reuse most chunks; encryption reuses almost none \\
+log size ratio & log of (size of v + 1) / (size of v−1 + 1) & footers and encoding change size \\
+\texttt{ent\_new} & length-weighted mean entropy of new chunks & ciphertext is near 8 bits \\
+\texttt{d\_ent} & \texttt{ent\_new} minus mean entropy of version v−1 & relative to the file's own history \\
+\texttt{hi\_new} & share of high-entropy windows in new chunks & intermittent encryption \\
+\texttt{d\_hi} & \texttt{hi\_new} minus the same share in v−1 & relative change \\
+\texttt{b64\_new} & base64-alphabet share in new chunks & base64-encoded ciphertext \\
+\texttt{chi\_new} & chi-square score of new chunks & uniform bytes vs compressed bytes \\
+\texttt{d\_chi} & \texttt{chi\_new} minus that of v−1 & relative change \\
+\texttt{header\_changed} & first 4 bytes differ (keyed hash) & ransomware destroys file magic \\
+\texttt{ent\_max\_new} & highest entropy of any new chunk & a single fully encrypted region \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The history-relative features (\texttt{d\_ent}, \texttt{d\_hi}, \texttt{d\_chi}) let the miner treat a docx update, whose chunks are always high-entropy, differently from a text file that suddenly turns random. A classifier trained on benign transitions plus simulated attacks from the training period scores each transition; a transition is flagged when its score exceeds a threshold τ fixed on the validation data (Section~\ref{sec:5}).
+
+\subsection{Per-file clean restore-point selection}\label{sec:4.5}
+
+Let $V_f = (v_1, \ldots, v_n)$ be the versions of file f in time order and F the set of flagged transitions. The restore point is the newest version before the first flagged transition, or the newest version if none was flagged:
+
+\begin{equation}
+r(f) =
+\begin{cases}
+v_{i-1}, & i = \min\{\, j : (f, v_j) \in F \,\},\\
+v_n, & \text{if no } (f, v_j) \in F.
+\end{cases}
+\label{eq:restore}
+\end{equation}
+
+Files that the attack did not touch retain their latest legitimate edits, unlike whole-snapshot rollback, which returns every file to the snapshot before the first anomaly.
+
+\subsection{Need-based backup trigger}\label{sec:4.6}
+
+Instead of a fixed period, the agent learns two quantities from the activity log: the session gap g, the 75th percentile of the gaps between changes, and the change-mass threshold θ, which is the 90th percentile of the bytes changed per work session. A backup fires when no change has occurred for g seconds (a session has ended) or when the bytes changed since the last backup exceed θ. Data at risk is measured as the bytes that have changed but have not yet been backed up, integrated over time (byte-seconds).
+
+\section{Experimental Setup}\label{sec:5}
+
+All results are derived from real version histories and real files, evaluated using a temporal split in which every design choice was made before the test data were touched.
+
+\subsection{Datasets}\label{sec:5.1}
+
+\textbf{Version histories.} We take evenly spaced snapshots along the first-parent history of five public repositories and record every file of at most 2 MB in each snapshot. Pandoc is restricted to documents and images (docx, pptx, odt, xlsx, epub, png, jpg, md, txt), which gives a large set of real Word and PowerPoint files with real edit histories. Commit activity logs (time and lines changed) drive the trigger study.
+
+\begin{table}[!htbp]
+\centering
+\caption{Version-history datasets.}\label{tab:3}
+\small
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2655}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1479}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1394}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1530}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1443}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1499}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Repository
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Licence
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Snapshots
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+File versions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Time span
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Commits in activity log
+\end{minipage} \\
+\midrule
+pallets/flask & BSD-3 & 40 & 7,486 & 2010--2026 & 2,283 \\
+psf/requests & Apache-2.0 & 40 & 4,213 & 2011--2026 & 2,670 \\
+jekyll/jekyll & MIT & 40 & 18,169 & 2008--2026 & 7,380 \\
+python-openxml/python-docx & MIT & 40 & 16,086 & 2013--2025 & 1,105 \\
+jgm/pandoc (documents only) & GPL-2.0+ & 60 & 31,781 & 2006--2026 & 17,850 \\
+\textbf{Total} & & \textbf{220} & \textbf{77,735 (929 MB)} & & \textbf{31,288} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{NapierOne originals.} Seven hundred and seven real files from the NapierOne corpus \cite{r15}: 100 each of doc, docx, xls, xlsx, ppt, pptx, and 107 pdf files, none of which were seen in training.
+
+\textbf{NapierOne real-ransomware subsets.} The same corpus provides files encrypted on an isolated machine by seven live strains: Dharma, Maze, Netwalker, NotPetya, Phobos, Ryuk, and Sodinokibi. File names retain the original sequence number, so each encrypted file is matched to its original. Ransom notes and image files without a matching original are skipped.
+
+\textbf{Live deployment.} A privacy-preserving agent (Section~\ref{sec:6.8}) ran on a faculty member's Windows laptop, monitoring approximately 11,000 work files; only keyed hashes, sizes, times, and sketches were recorded.
+
+\subsection{Simulated ransomware behaviours}\label{sec:5.2}
+
+For training and controlled tests, we reproduce five observable behaviors on our own copies with AES-CTR; no malware is executed. Every family appends a random footer of 0--1,024 bytes, as real strains append encrypted keys or markers, so file size is not a shortcut.
+
+\begin{table}[!htbp]
+\centering
+\caption{Simulated ransomware behaviours.}\label{tab:4}
+\small
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1572}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4397}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4031}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Family
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Behaviour
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Parameters
+\end{minipage} \\
+\midrule
+full & whole file encrypted & --- \\
+intermittent & on bytes encrypted every step bytes & on ∈ \{256, 512, 1024\}, step ∈ \{2, 4, 8, 16\} KB \\
+stripe16 & every other 16 bytes (LockFile style) & fixed \\
+header & first n bytes only & n ∈ \{1, 4, 16\} KB \\
+base64 & ciphertext re-encoded as base64 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Leakage-free protocol}\label{sec:5.3}
+
+Snapshots of each repository are split by time into training (first 60\%), validation (next 20\%), and test (last 20\%). Benign examples are the real changed-file transitions in each split; attack examples are generated separately for each split with different random seeds (300, 150, and 300 per family and repository). This provides 4,813 benign and 7,500 attack transitions for training, 3,072 and 3,750 for validation, and 3,477 and 7,500 for testing, of which 566 test benign transitions are office or image files.
+
+Four model families (Isolation Forest, logistic regression, random forest, and gradient boosting) and five feature sets were compared on the validation split only. The selection rule --- highest validation F1 subject to validation FPR ≤ 1\% --- chose a random forest (300 trees, balanced class weights) on all 11 features. The threshold rule was fixed at the 99.5th percentile of validation-benign scores, floored at 0.5, giving τ = 0.5. This configuration was committed to version control (commit e660b04) before the test split was evaluated once; the evaluation script refuses to run a second time.
+
+\subsection{Baselines and metrics}\label{sec:5.4}
+
+Detection baselines are a whole-file entropy threshold (\textgreater{} 7.5 bits per byte), in the spirit of entropy-based backup detectors \cite{r8,r12}, and an entropy-increase threshold (\textgreater{} 1 bit over the previous version). Restore baselines are the latest snapshot, snapshot rollback triggered by a deduplication-ratio anomaly (new-byte fraction more than three standard deviations above its history) \cite{r13}, and per-file selection driven by the entropy baseline. Storage baselines use file-level hashing, fixed-size 8 KB chunking, and our content-defined chunking. The trigger is compared with daily and periodic backups using the same number of backups.
+
+We report the false-positive rate (FPR) on benign transitions, recall per family, precision and F1, with 95\% bootstrap confidence intervals (1,000 resamples). Restore metrics are the share of files restored to the correct version, the share of encrypted files restored as encrypted, and the share of untouched files whose legitimate updates were rolled back.
+
+\subsection{Implementation}\label{sec:5.5}
+
+The framework and agent are approximately 800 lines of Python 3, plus 950 lines of experiment scripts, using numpy 2.5, scikit-learn 1.9, and cryptography 50 and gmpy2 2.3 (RSA-2048 key server with CRT signing, AES-256-GCM). The agent depends only on numpy and runs on Windows and Linux. The experiments were run on a 2-core cloud Linux machine with fixed random seeds. The implementation, protocol, frozen configuration, and all result files are in the project repository.
+
+\section{Results}\label{sec:6}
+
+On every test, the frozen detector beats both entropy baselines, and on files encrypted by seven real ransomware strains, it detects 99.0\% against 85.7\% for the best baseline.
+
+\subsection{Storage efficiency}\label{sec:6.1}
+
+Content-defined chunking stores the 929 MB of version history in 125.7 MB, 7.39× less, against 4.48× for file-level hashing and 4.63× for fixed-size chunks. The gain is largest for office documents: pandoc's Word and PowerPoint histories shrink 8.90× versus 3.39×, because an edit changes a few chunks of a docx while file hashing stores the whole file again. Encryption with per-chunk GCM tags costs 0.3\% more space.
+
+\begin{table}[!htbp]
+\centering
+\caption{Deduplication ratio by method and repository.}\label{tab:5}
+\small
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2452}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1237}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1309}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1518}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1476}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2007}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Repository
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Raw MB
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+File hash
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fixed 8 KB
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+CDC (ours)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+CDC + encryption
+\end{minipage} \\
+\midrule
+flask & 47.0 & 1.96× & 2.06× & 2.25× & 2.24× \\
+requests & 66.8 & 3.29× & 3.42× & 3.92× & 3.90× \\
+jekyll & 73.1 & 2.04× & 2.12× & 2.73× & 2.72× \\
+python-docx & 385.8 & 17.17× & 17.39× & 18.43× & 18.38× \\
+pandoc (documents) & 356.7 & 3.39× & 3.51× & 8.90× & 8.87× \\
+\textbf{All} & \textbf{929.3} & \textbf{4.48×} & \textbf{4.63×} & \textbf{7.39×} & \textbf{7.37×} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Detection on the held-out test split}\label{sec:6.2}
+
+On 3,477 real benign changes and 7,500 attacks from the last 20\% of each history, the frozen model raised four false alarms in 3,477 benign changes (FPR 0.12\%) and none on the 566 office and image files, while detecting 99.97\% of attacks. Whole-file entropy flags 95.2\% of benign office-file updates, a failure that motivates history-relative features.
+
+\begin{table}[!htbp]
+\centering
+\caption{Detection on the held-out test split (3,477 benign, 7,500 attack transitions).}\label{tab:6}
+\small
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1805}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2003}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1063}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1309}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2153}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Method
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FPR {[}95\% CI{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FPR on docx/pptx/png
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Precision
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+F1 {[}95\% CI{]}
+\end{minipage} \\
+\midrule
+Entropy \textgreater{} 7.5 & 15.5\% {[}14.3, 16.7{]} & 95.2\% & 39.8\% & 84.7\% & 0.541 {[}0.530, 0.553{]} \\
+Entropy increase \textgreater{} 1 bit & 0.14\% {[}0.03, 0.28{]} & 0.18\% & 80.8\% & 99.9\% & 0.893 {[}0.888, 0.899{]} \\
+\textbf{Ours (frozen RF)} & \textbf{0.12\% {[}0.03, 0.23{]}} & \textbf{0.0\%} & \textbf{99.97\%} & \textbf{99.95\%} & \textbf{0.9996 {[}0.9993, 0.9999{]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The entropy-increase baseline missed 28\% of intermittent and 24\% of base64 attacks; our method missed 0.13\% of intermittent attacks and none of the others.
+
+\subsection{Generalisation to unseen families and repositories}\label{sec:6.3}
+
+When one family is removed from training and the model is retrained with the same frozen settings, it still detects 97--100\% of four withheld families at FPR ≤ 0.12\%. The base64-encoded ciphertext was the most difficult: 82.3\% when never seen, against 76.3\% for the entropy-increase baseline, because its byte entropy (about 6 bits) resembles text.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2.png}
+\caption{Recall on ransomware families withheld from training (test split, 300 attacks per family and repository), ours versus the entropy-increase baseline.}\label{fig:2}
+\end{figure}
+
+Training without one repository and testing on it gives an F1 between 0.998 and 1.000 and an FPR between 0\% and 0.54\% for every repository; thus, the miner is not tied to one project's editing style.
+
+\subsection{External test on NapierOne originals}\label{sec:6.4}
+
+On 707 unseen NapierOne files, the frozen model raised no false alarms on 707 hard benign transitions (each file overwritten by another real file of the same type, so nearly all chunks are new) and detected 99.97\% of 3,535 simulated attacks, F1 0.9999. The entropy threshold reached F1 0.663 (FPR 44.8\%) and the entropy-increase baseline 0.362 (recall 22.5\%): both collapsed on a corpus they were not tuned on.
+
+\subsection{Files encrypted by real ransomware}\label{sec:6.5}
+
+On 614 files that seven live strains attacked, the frozen model detected 608 (99.0\%), against 85.7\% for the entropy threshold and 28.5\% for the entropy-increase baseline. It reached 100\% on docx, xls, xlsx, pptx, and pdf and 94.3\% on doc. Two NotPetya files that the strain left essentially unchanged were not flagged.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3.png}
+\caption{Recall on 614 NapierOne files encrypted by seven live ransomware strains, frozen model versus two entropy baselines.}\label{fig:3}
+\end{figure}
+
+The entropy threshold catches every file of Maze, Ryuk, and Sodinokibi, but the same rule flags 95.2\% of benign office-file updates (Section~\ref{sec:6.2}); therefore, it cannot be deployed, whereas ours keeps 0\% false alarms on those files.
+
+All six misses are in one document (0010-doc.doc), once per strain: fully encrypted, but 13\% smaller than the original we hold, scoring 0.487 against τ = 0.5. Our simulator never shrinks a file; therefore, the model learned that a shrinking file is an edit. We report this rather than retuning on the test, and Section~\ref{sec:8} discusses the fix.
+
+\subsection{Restore-point selection}\label{sec:6.6}
+
+Across 225 scenarios (five repositories × three seeds × victim fractions of 10\%, 50\%, and 90\% × five families, attack at a random test snapshot and persisting afterwards), per-file selection restores 99.87\% of files to the correct version, leaves 0.01\% of encrypted files encrypted, and rolls back 0.09\% of legitimate updates.
+
+\begin{table}[!htbp]
+\centering
+\caption{Restore-point selection over 225 attack scenarios.}\label{tab:7}
+\small
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2570}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2753}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2248}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2429}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Method
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Files correct {[}95\% CI{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Encrypted files restored
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Legitimate updates lost
+\end{minipage} \\
+\midrule
+Latest snapshot & 62.8\% {[}59.6, 65.9{]} & 100\% & 0\% \\
+Snapshot rollback (dedup-ratio anomaly) & 74.0\% {[}71.7, 76.1{]} & 38.7\% {[}32.0, 44.9{]} & 36.3\% {[}32.3, 40.6{]} \\
+Per-file entropy & 75.6\% {[}73.0, 78.1{]} & 60.8\% {[}56.6, 64.7{]} & 2.6\% {[}2.0, 3.3{]} \\
+\textbf{Ours} & \textbf{99.87\% {[}99.84, 99.89{]}} & \textbf{0.01\%} & \textbf{0.09\% {[}0.07, 0.12{]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Snapshot rollback either misses the attack when only a few files are hit or discards a third of the legitimate work when it fires.
+
+\subsection{Need-based trigger}\label{sec:6.7}
+
+Over the last two years of each commit log, with g and θ learned from earlier years, the trigger needs 20\%--97\% fewer backups than a daily schedule. Data at risk is lower than daily in four of five repositories (0.04× to 0.83×) but 1.45× higher for jekyll, whose short sessions are spread over long idle periods. Against periodic backups with the same number of backups, data at risk falls by 90\%--99.9\% in every repository.
+
+\begin{table}[!htbp]
+\centering
+\caption{Need-based trigger versus daily and same-count periodic backups (last two years of each log).}\label{tab:8}
+\small
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1564}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2748}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2235}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3452}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Repository
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Backups (ours / daily)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Data at risk vs daily
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Data at risk vs same-count periodic
+\end{minipage} \\
+\midrule
+flask & 36 / 730 & 0.83× & −92.3\% \\
+requests & 71 / 730 & 0.70× & −89.9\% \\
+jekyll & 38 / 730 & 1.45× & −96.1\% \\
+python-docx & 22 / 730 & 0.04× & −99.9\% \\
+pandoc & 582 / 730 & 0.10× & −90.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Commit times stand in for file-save times here; Section~\ref{sec:6.8} replaces these with real save events.
+
+\subsection{Live deployment}\label{sec:6.8}
+
+The agent has run on a faculty laptop since November 21, 2026, and has tracked approximately 11,000 work files (pdf, docx, doc, xlsx, xls, pptx, and images) with no file content leaving the device. Collection continues until December 8, 2026; its false-alarm rate on real document edits, in-memory attack results on the user's own files, and the trigger evaluated on real save times will be reported here.
+
+\subsection{Ablation}\label{sec:6.9}
+
+On validation, removing the deduplication metadata (novelty, size ratio, header change) from the random forest raised the false-alarm rate on office and image files from 0\% to 4.5\% and dropped intermittent recall from 100\% to 94.1\%. Removing the history-relative features raised the FPR from 0.03\% to 0.16\%. Deduplication metadata alone was insufficient (F1 0--0.54 across models), because random footers remove the size shortcut. Windowed-entropy features made no measurable difference once the other features were present, and the unsupervised Isolation Forest stayed below F1 0.72 in every configuration.
+
+\subsection{Overhead}\label{sec:6.10}
+
+On the 2-core test machine, the NumPy chunker runs at 5.8 MB/s, sketching at 71 MB/s, and AES-GCM at 1,541 MB/s. A plain key server (full private exponent, Python integers, one request per chunk) derives only 36--40 keys per second, which limits end-to-end ingestion of first-time data to approximately 1.0 MB/s. Our key server instead signs with the Chinese Remainder Theorem and GMP arithmetic, and the client sends all new chunks of a file in one batched request. On 1,000 chunks, this raises key derivation from 40 to 897 keys per second (22×) with byte-identical keys, cuts key-server round-trips from one per chunk to one per file, and raises end-to-end first-time ingestion from 1.0 to 7.4 MB/s; the chunker is now the slowest stage. Unchanged chunks require no key requests; therefore, incremental backups of edited documents are far cheaper. The detection features come from metadata that the server already holds: computing them takes 0.02 ms per transition, and scoring with the random forest takes 0.18 ms per transition when the transitions of a backup are scored together (51 ms if each is scored alone; thus, batching matters). Every encrypted file in the end-to-end test was restored byte-identical, two independent clients deduplicated the same data, and the proof-of-ownership check accepted the honest client and rejected one holding only the root hash.
+
+\section{Security Analysis}\label{sec:7}
+
+The design inherits the confidentiality of server-aided MLE and adds one new leak, coarse sketches, which we bound below.
+
+\textbf{Offline brute force.} With plain convergent encryption, an attacker who can guess a file's content (a form letter with a few varying fields) encrypts each candidate and compares ciphertexts. Here, the key is SHA-256 of an RSA signature under a key that the attacker does not hold; thus, each guess requires an online query to the key server, which rate-limits per client. Blinding means that the key server learns nothing about h; it sees a uniformly random value mod N \cite{r2}.
+
+\textbf{Deduplication side channel.} A client that uploads a file and observes no transfer learns that someone already stored it \cite{r4}. Proof of ownership prevents a client that knows only a hash from claiming a stored file \cite{r3}. Detecting whether a file exists remains possible, as in every client-side deduplication scheme; deployments that need to hide it can deduplicate on the server only, at the cost of upload bandwidth.
+
+\textbf{What the sketches reveal.} Each chunk carries four rounded numbers: entropy in 0.1-bit steps (approximately 80 values), and three shares in 0.05 steps (21 values each). They reveal whether a chunk looks like text, compressed data, or random bytes, and whether it is base64-like, but nothing about specific words or values. Two chunks with equal sketches are not linked unless their ciphertext tags are also equal, which MLE already reveals. The file header is shared only as a keyed hash; therefore, the server learns whether the header changed, not what it is. The live agent hashes file paths with a per-device HMAC key and never records names, folders, or content.
+
+\textbf{Integrity of history.} We assume, as with object-lock storage, that versions on the server are immutable for a retention period (our prototype does not enforce this), so ransomware on the client can add encrypted versions but cannot overwrite clean ones. Therefore, the restore always has a clean candidate; the miner's job is to point to it.
+
+\textbf{Evasion.} An attacker who knows the detector could try to encrypt in a way that looks like an edit, such as encrypting only a small region (low novelty), shrinking the file, or encoding ciphertext with a low-entropy alphabet. Encrypting only a small region also destroys only that region, and header-only encryption is still detected through the header-change feature. The real ransomware misses in Section~\ref{sec:6.5} show that shrinking is a live weakness of our simulator. Encodings that lower entropy further than base64 are a plausible next step for attackers, and the base64 result (82\% unseen) is the weakest family.
+
+\section{Discussion and Limitations}\label{sec:8}
+
+The results are strong but rest on choices a reader should weigh; we list the ones we consider most important.
+
+\begin{itemize}
+\item
+  \textbf{Simulated training attacks.} The miner is trained on simulated behaviours. The real-ransomware test (99.0\%) shows they transfer, but the six misses show a gap: real strains can produce encrypted files smaller than the original, which the simulator never does. Adding a compress-then-encrypt family is straightforward, but its effect must be measured on new data, not on the NapierOne strains already used for testing.
+\item
+  \textbf{Original mismatch in NapierOne.} The doc subset we downloaded appears to have been rebuilt after the ransomware subsets were made (its files are dated weeks later), so for some doc files the encrypted version comes from a different original. This affects size-based features and likely explains why all misses are one doc file. A pristine matched set would give a cleaner estimate.
+\item
+  \textbf{Benign data from software repositories.} Most benign transitions come from developers' commits, sampled months apart, rather than everyday saves of office documents. The pandoc and python-docx documents and the NapierOne overwrites reduce this gap; the live deployment (Section~\ref{sec:6.8}) addresses it directly but covers one user.
+\item
+  \textbf{Base64 and low-entropy encodings.} Unseen base64 output is detected at 82\%. Encodings designed to mimic text are the most likely evasion and need dedicated features.
+\item
+  \textbf{Key-server throughput.} With CRT signing and batching, one server core signs about 1,100 keys per second (1,350 on two cores). A key server for a whole department may need more cores; an elliptic-curve OPRF would be faster but changes the security assumption, and per-file keys would lose chunk-level deduplication.
+\item
+  \textbf{Immutability is assumed, not enforced.} The prototype does not implement retention locks; a deployment needs object-lock storage or an equivalent.
+\item
+  \textbf{Trigger evidence.} The trigger study uses commit times as a proxy for save times and was worse than daily backups for one repository. It shows the idea is sound for work that comes in sessions, not that it always beats a fixed schedule.
+\item
+  \textbf{Threshold floor.} The decision threshold is floored at 0.5 to avoid collapsing to near zero when training scores are extreme; one real-ransomware file scored 0.487. A calibrated threshold could be chosen differently, but only on data separate from the test sets.
+\end{itemize}
+
+\section{Conclusion and Future Work}\label{sec:9}
+
+A deduplicating backup already knows, for every new file version, how much of it is new and what kind of bytes the new part holds. We showed that this metadata, compared with each file's own history, is enough to detect ransomware inside an encrypted backup store and to restore every file to its last clean version. Under a frozen, leakage-free protocol the miner reached F1 0.9996 with no false alarms on office files, kept 97--100\% recall on four unseen families, detected 99.0\% of 614 files encrypted by seven real strains, and restored 99.87\% of files correctly while losing 0.09\% of legitimate work, against 36.3\% for snapshot rollback. Content-defined chunking stored the data 7.39× smaller with 0.3\% encryption overhead.
+
+Future work: (1) add size-shrinking and text-mimicking encodings to the attack simulator and evaluate on fresh real-ransomware data; (2) evaluate an elliptic-curve OPRF and a parallel chunker to raise ingestion throughput beyond the current 7.4 MB/s; (3) extend the live deployment to several users and report false alarms and trigger savings on real save events; (4) enforce retention locks on the storage server; and (5) study how the miner behaves when ransomware deliberately slows down to blend with normal editing.
+
+\section*{Code availability}
+The implementation, experiment scripts, frozen configuration, result files and the data-collection agent are in the repository \url{https://github.com/smparthi88/minesecure-backup}, to be made public and archived with a DOI at submission.
+
+\section*{Data availability}
+The version histories are rebuilt from five public repositories at the commits listed in the repository; their files are not redistributed. NapierOne is publicly available from its authors \cite{r15}. Live-deployment data contain only keyed hashes and statistics and are available on reasonable request, subject to institutional approval.
+
+\section*{Ethics}
+The live deployment ran on the first author's own laptop with his consent. No file contents, names or folder names were collected, and no third-party personal data were processed. Ransomware behaviour was reproduced by encrypting copies of public files; no malware was executed by the authors.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+An AI assistant (Claude, Anthropic) was used to help write and test code, run experiments and draft the manuscript. The authors designed the study, checked all results against the released scripts, and take full responsibility for the content.
+
+\section*{Funding}
+None.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{CRediT authorship contribution statement}
+S. Parthiban: Conceptualization, Methodology, Software, Investigation, Data curation, Formal analysis, Writing -- original draft. Jim Mathew Philip: Supervision, Validation, Writing -- review \& editing.
+
+\begin{thebibliography}{20}
+\bibitem{r1} M. Bellare, S. Keelveedhi, T. Ristenpart. Message-locked encryption and secure deduplication. EUROCRYPT 2013, LNCS 7881, pp. 296--312.
+
+\bibitem{r2} M. Bellare, S. Keelveedhi, T. Ristenpart. DupLESS: Server-aided encryption for deduplicated storage. USENIX Security Symposium 2013, pp. 179--194.
+
+\bibitem{r3} S. Halevi, D. Harnik, B. Pinkas, A. Shulman-Peleg. Proofs of ownership in remote storage systems. ACM CCS 2011, pp. 491--500.
+
+\bibitem{r4} D. Harnik, B. Pinkas, A. Shulman-Peleg. Side channels in cloud services: Deduplication in cloud storage. IEEE Security \& Privacy 8(6), 2010, pp. 40--47.
+
+\bibitem{r5} N. Scaife, H. Carter, P. Traynor, K. R. B. Butler. CryptoLock (and Drop It): Stopping ransomware attacks on user data. IEEE ICDCS 2016, pp. 303--312.
+
+\bibitem{r6} A. Kharraz, S. Arshad, C. Mulliner, W. Robertson, E. Kirda. UNVEIL: A large-scale, automated approach to detecting ransomware. USENIX Security Symposium 2016.
+
+\bibitem{r7} A. Continella, A. Guagnelli, G. Zingaro, G. De Pasquale, A. Barenghi, S. Zanero, F. Maggi. ShieldFS: A self-healing, ransomware-aware filesystem. ACSAC 2016.
+
+\bibitem{r8} K. Lee, S.-Y. Lee, K. Yim. Machine learning based file entropy analysis for ransomware detection in backup systems. IEEE Access 7, 2019, pp. 110205--110215. \url{https://doi.org/10.1109/ACCESS.2019.2931136}
+
+\bibitem{r9} K. Lee, J. Lee, S.-Y. Lee, K. Yim. Effective ransomware detection using entropy estimation of files for cloud services. Sensors 23(6), 2023, 3023. \url{https://doi.org/10.3390/s23063023}
+
+\bibitem{r10} K. Higuchi, R. Kobayashi. Real-time open-file backup system with machine-learning detection model for ransomware. International Journal of Information Security 24, 2025, article 54. \url{https://link.springer.com/article/10.1007/s10207-024-00966-1}
+
+\bibitem{r11} A. Milenkoski, J. Walter. Crimeware trends: Ransomware developers turn to intermittent encryption to evade detection. SentinelLabs, 2022. \url{https://www.sentinelone.com/labs/crimeware-trends-ransomware-developers-turn-to-intermittent-encryption-to-evade-detection/}
+
+\bibitem{r12} S. Dutta, S. V. Brahmaroutu. Systems and methods for measuring entropy during file backups. US Patent 12,724,892, assigned to Cohesity, Inc., 2026. \url{https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12724892}
+
+\bibitem{r13} O. Annen, D. Wu, A. Saini. Anomaly and ransomware detection. US Patent 11,449,607 B2, assigned to Rubrik, Inc., September 20, 2022. \url{https://patents.google.com/patent/US11449607B2}
+
+\bibitem{r14} W. Xia, Y. Zhou, H. Jiang, D. Feng, Y. Hua, Y. Hu, Q. Liu, Y. Zhang. FastCDC: A fast and efficient content-defined chunking approach for data deduplication. USENIX ATC 2016.
+
+\bibitem{r15} S. R. Davies, R. Macfarlane, W. J. Buchanan. NapierOne: A modern mixed file data set alternative to Govdocs1. Forensic Science International: Digital Investigation 40, 2022, 301330. \url{https://doi.org/10.1016/j.fsidi.2021.301330}
+
+\bibitem{r16} C. van Sloun, V. Woeste, K. Wolsing, J. Pennekamp, K. Wehrle, et al. Detecting ransomware despite I/O overhead: A practical multi-staged approach. NDSS Symposium 2025.
+
+\bibitem{r17} S. Wang, F. Dong, H. Yang, J. Xu, H. Wang. CanCal: Towards real-time and lightweight ransomware detection and response in industrial environments. ACM CCS 2024.
+
+\bibitem{r18} M. Raz, P. V. Sai Charan, P. Krishnamurthy, F. Khorrami, R. Karri. SHIELD: A host-independent framework for ransomware detection using deep filesystem features. arXiv:2501.16619v3, 2026. \url{https://arxiv.org/abs/2501.16619}
+
+\bibitem{r19} Sophos. The State of Ransomware in Education 2025. Sophos whitepaper, August 2025. \url{https://assets.sophos.com/X24WTUEQ/at/5s8hqqszx4kckr3m5rhjp54/sophos-state-of-ransomware-in-education-2025.pdf}
+
+\bibitem{r20} S. S. Parthiban, J. M. Philip, N. M. Saravana Kumar. DRL-based adaptive backup optimization framework with predictive retrieval and trust-aware management for edge--cloud environments. Scientific Reports, under major revision.
+\end{thebibliography}
+
+\end{document}
