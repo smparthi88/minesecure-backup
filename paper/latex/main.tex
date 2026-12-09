@@ -120,7 +120,7 @@ No prior system combines encrypted deduplication, history-relative ransomware de
 
 \textbf{Datasets.} NapierOne provides real files of 44 types and subsets encrypted by live ransomware strains, built for reproducible ransomware research \cite{r15}, and we used it as an external test.
 
-\textbf{Our earlier work.} In a companion study, we proposed a deep-reinforcement-learning framework for edge--cloud backup that learns access patterns with a self-organizing map, chooses backup nodes and replica placement with DRL, prefetches data with an LSTM--Transformer predictor, and rates node reliability with blockchain-based trust management \cite{r20}. That work decides where and when to back up; the present work decides whether what was backed up is clean and which version to restore. The two are complementary: the change miner and restore selector can run on the storage tier that the DRL framework schedules.
+\textbf{Our earlier work.} In a companion study, we proposed a deep-reinforcement-learning framework for edge--cloud backup that learns access patterns with a self-organizing map, chooses backup nodes and replica placement with DRL, prefetches data with an LSTM--Transformer predictor, and rates node reliability with blockchain-based trust management (S. S. Parthiban, J. M. Philip, N. M. Saravana Kumar, unpublished work under review). That work decides where and when to back up; the present work decides whether what was backed up is clean and which version to restore. The two are complementary: the change miner and restore selector can run on the storage tier that the DRL framework schedules.
 
 \begin{table}[!htbp]
 \centering
@@ -632,7 +632,7 @@ The authors declare that they have no known competing financial interests or per
 \section*{CRediT authorship contribution statement}
 S. Parthiban: Conceptualization, Methodology, Software, Investigation, Data curation, Formal analysis, Writing -- original draft. Jim Mathew Philip: Supervision, Validation, Writing -- review \& editing.
 
-\begin{thebibliography}{20}
+\begin{thebibliography}{19}
 \bibitem{r1} M. Bellare, S. Keelveedhi, T. Ristenpart. Message-locked encryption and secure deduplication. EUROCRYPT 2013, LNCS 7881, pp. 296--312.
 
 \bibitem{r2} M. Bellare, S. Keelveedhi, T. Ristenpart. DupLESS: Server-aided encryption for deduplicated storage. USENIX Security Symposium 2013, pp. 179--194.
@@ -670,8 +670,6 @@ S. Parthiban: Conceptualization, Methodology, Software, Investigation, Data cura
 \bibitem{r18} M. Raz, P. V. Sai Charan, P. Krishnamurthy, F. Khorrami, R. Karri. SHIELD: A host-independent framework for ransomware detection using deep filesystem features. arXiv:2501.16619v3, 2026. \url{https://arxiv.org/abs/2501.16619}
 
 \bibitem{r19} Sophos. The State of Ransomware in Education 2025. Sophos whitepaper, August 2025. \url{https://assets.sophos.com/X24WTUEQ/at/5s8hqqszx4kckr3m5rhjp54/sophos-state-of-ransomware-in-education-2025.pdf}
-
-\bibitem{r20} S. S. Parthiban, J. M. Philip, N. M. Saravana Kumar. DRL-based adaptive backup optimization framework with predictive retrieval and trust-aware management for edge--cloud environments. Scientific Reports, under major revision.
 \end{thebibliography}
 
 \end{document}
