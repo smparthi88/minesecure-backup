@@ -4,6 +4,8 @@
 
 Reference implementation and fully reproducible experiments for the paper.
 
+Archived on Mendeley Data: https://doi.org/10.17632/g7m59pc98z.1
+
 ## What it does
 
 | Module | File | Idea |
