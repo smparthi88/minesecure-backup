@@ -326,7 +326,7 @@ jgm/pandoc (documents only) & GPL-2.0+ & 60 & 31,781 & 2006--2026 & 17,850 \\
 
 \textbf{NapierOne real-ransomware subsets.} The same corpus provides files encrypted on an isolated machine by seven live strains: Dharma, Maze, Netwalker, NotPetya, Phobos, Ryuk, and Sodinokibi. File names retain the original sequence number, so each encrypted file is matched to its original. Ransom notes and image files without a matching original are skipped.
 
-\textbf{Live deployment.} A privacy-preserving agent (Section~\ref{sec:6.8}) ran on a faculty member's Windows laptop, monitoring approximately 11,000 work files; only keyed hashes, sizes, times, and sketches were recorded.
+\textbf{Live deployment.} A privacy-preserving agent (Section~\ref{sec:6.8}) ran for 15 days on a faculty member's Windows laptop, monitoring approximately 11,000 work files; only keyed hashes, sizes, times, and sketches were recorded.
 
 \subsection{Simulated ransomware behaviours}\label{sec:5.2}
 
@@ -558,7 +558,7 @@ Commit times stand in for file-save times here; Section~\ref{sec:6.8} replaces t
 
 \subsection{Live deployment}\label{sec:6.8}
 
-The agent has run on a faculty laptop since November 21, 2026, and has tracked approximately 11,000 work files (pdf, docx, doc, xlsx, xls, pptx, and images) with no file content leaving the device. Collection continues until December 8, 2026; its false-alarm rate on real document edits, in-memory attack results on the user's own files, and the trigger evaluated on real save times will be reported here.
+The agent ran on the first author's Windows laptop from November 24 to December 8, 2026 (15 days), scanning one work folder every 5 minutes whenever the laptop was on; it ran on 12 of the 15 days. A key change on November 24 started a new device identity, so the three earlier test days are excluded. No file content, name or folder name left the device. The first scan found 10,929 files (pdf, docx, doc, xlsx, xls, pptx, and images), and 1,243 more were created during the period, but existing files were edited only 24 times, all between November 24 and 28 (8 xls, 8 docx, 4 doc, 2 xlsx, and 2 pdf edits). On November 27, a single scan recorded 4,523 files leaving the folder, a removal the owner did not initiate; the files were removed rather than modified, so they produced no transitions for the detector, and the cause remains unknown. On the live data, deduplication reduced 10.7 GB of logical data to 8.7 GB with whole-file hashing (1.23×) and to 6.9 GB with content-defined chunking (1.54×). These ratios are lower than in Section~\ref{sec:6.1} because most files were seen in only one version, so the saving comes from duplicate copies and content shared across files. The frozen model (no retraining or threshold change) raised no false alarm on the 24 real edits, including the 12 edits to office and other high-entropy formats (FPR 0\%; exact 95\% upper bound 14.2\%), and detected all 132 in-memory ransomware transitions generated from the user's own files (recall 100\%; exact 95\% lower bound 97.2\%), with 23--31 transitions for each of the five attack families. On the 10 edits of the second half of the period, the trigger learned on the first half made 3 backups against 4 daily backups and kept data at risk at 5\% of the daily schedule. With only 24 real edits, these estimates are wide: the live false-alarm rate does not replace the 0.12\% measured on 3,477 changes in Section~\ref{sec:6.2}, and the trigger result is consistent with Section~\ref{sec:6.7} but too small to generalise. The deployment therefore shows that the agent runs unattended on a real laptop and that the frozen model behaves as expected on real files; a longer, multi-user deployment is needed for a precise live false-alarm rate.
 
 \subsection{Ablation}\label{sec:6.9}
 
@@ -592,7 +592,7 @@ The results are strong but rest on choices a reader should weigh; we list the on
 \item
   \textbf{Original mismatch in NapierOne.} The doc subset we downloaded appears to have been rebuilt after the ransomware subsets were made (its files are dated weeks later), so for some doc files the encrypted version comes from a different original. This affects size-based features and likely explains why all misses are one doc file. A pristine matched set would give a cleaner estimate.
 \item
-  \textbf{Benign data from software repositories.} Most benign transitions come from developers' commits, sampled months apart, rather than everyday saves of office documents. The pandoc and python-docx documents and the NapierOne overwrites reduce this gap; the live deployment (Section~\ref{sec:6.8}) addresses it directly but covers one user.
+  \textbf{Benign data from software repositories.} Most benign transitions come from developers' commits, sampled months apart, rather than everyday saves of office documents. The pandoc and python-docx documents and the NapierOne overwrites reduce this gap; the live deployment (Section~\ref{sec:6.8}) addresses it directly but covers one user and only 24 real edits.
 \item
   \textbf{Base64 and low-entropy encodings.} Unseen base64 output is detected at 82\%. Encodings designed to mimic text are the most likely evasion and need dedicated features.
 \item

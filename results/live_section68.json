@@ -1,0 +1,72 @@
+{
+  "device": "6ac5abef",
+  "collection": {
+    "start": "2026-11-24",
+    "end": "2026-12-08",
+    "days": 15,
+    "files_first_scan": 10929,
+    "files_created_later": 1243,
+    "modifications": 24,
+    "deletions": 4559,
+    "modifications_per_day_median": 0.0,
+    "modifications_per_day_max": 11,
+    "active_days": 4,
+    "ext_of_modifications": {
+      ".xls": 8,
+      ".docx": 8,
+      ".doc": 4,
+      ".xlsx": 2,
+      ".pdf": 2
+    }
+  },
+  "storage": {
+    "logical_MB": 10678.425239,
+    "file_hash_MB": 8704.964475,
+    "cdc_MB": 6940.2679,
+    "file_hash_ratio": 1.226705205939396,
+    "cdc_ratio": 1.5386185941035504
+  },
+  "detection": {
+    "threshold": 0.5,
+    "frozen_commit": "e660b04f31265f85b45baf6fef7ffcb9dc9e07b2",
+    "benign_transitions": 24,
+    "attack_transitions": 132,
+    "FPR": 0.0,
+    "FPR_CI": [
+      0.0,
+      0.0
+    ],
+    "FPR_office": 0.0,
+    "office_transitions": 12,
+    "recall": 1.0,
+    "recall_CI": [
+      1.0,
+      1.0
+    ],
+    "F1": 1.0,
+    "recall_by_attack": {
+      "base64": 1.0,
+      "full": 1.0,
+      "header": 1.0,
+      "intermittent": 1.0,
+      "stripe16": 1.0
+    },
+    "n_by_attack": {
+      "base64": 31,
+      "full": 25,
+      "header": 23,
+      "intermittent": 30,
+      "stripe16": 23
+    },
+    "false_alarm_ext": {}
+  },
+  "trigger": {
+    "gap_s": 1802.0,
+    "theta_bytes": 893514.5,
+    "test_modifications": 10,
+    "backups_ours": 3,
+    "backups_daily": 4,
+    "exposure_ours_vs_daily": 0.05152011146305102,
+    "exposure_ours_vs_periodic_same_count": 0.05087114005295302
+  }
+}

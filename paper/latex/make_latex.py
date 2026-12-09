@@ -62,7 +62,7 @@ body = re.sub(r"\bTable (\d+)\b(?!\})", r"Table~\\ref{tab:\1}", body)
 # ---------------------------------------------------------------- figures
 def fig(m):
     img, n, cap = m.group(1), m.group(2), m.group(3).strip()
-    img = img.replace("./media/", "figures/").replace("image", "fig")
+    img = "figures/fig" + re.search(r"image(\d+)", img).group(1) + ".png"
     return ("\\begin{figure}[!htbp]\n\\centering\n"
             f"\\includegraphics[width=\\textwidth]{{{img}}}\n"
             f"\\caption{{{cap}}}\\label{{fig:{n}}}\n\\end{{figure}}")
