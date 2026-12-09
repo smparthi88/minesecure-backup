@@ -55,11 +55,11 @@
             country={India}}
 
 \begin{abstract}
-Backups are the last line of defense against ransomware; however, a backup system that silently stores encrypted files and later restores them provides no protection. Existing secure-deduplication schemes protect confidentiality but are blind to ransomware, and existing ransomware detectors rely on whole-file entropy or snapshot-level deduplication ratios that raise false alarms on naturally compressed documents and miss partial (intermittent) encryption.
+Backups are the last line of defense against ransomware, but a backup system that stores encrypted files and later restores them offers no protection. Secure-deduplication schemes protect confidentiality yet are blind to ransomware, while existing detectors rely on whole-file entropy or snapshot-level deduplication ratios, which raise false alarms on compressed documents and miss intermittent encryption.
 
-We present a mining-driven secure deduplicated backup framework with three components. First, content-defined chunking with server-aided message-locked encryption and Merkle-tree proof-of-ownership ensures cross-user deduplication while resisting offline brute-force and side-channel attacks. Second, a change miner classifies every file-version transition as benign or ransomware using only metadata the backup server already holds: chunk-level deduplication novelty, size change, header change, and coarse client-side statistical sketches, all measured relative to the file's own history. Third, a per-file restore selector returns each file to its last clean version instead of rolling back a whole snapshot.
+We present a mining-driven secure deduplicated backup framework with three components. First, content-defined chunking with server-aided message-locked encryption and Merkle-tree proof-of-ownership provides cross-user deduplication while resisting offline brute-force and side-channel attacks. Second, a change miner classifies each file-version transition as benign or ransomware using only metadata the server already holds (chunk novelty, size and header change, and coarse client-side sketches), measured against the file's own history. Third, a per-file restore selector returns each file to its last clean version instead of rolling back a whole snapshot.
 
-We evaluated 929 MB of real version histories from five public repositories (220 snapshots, about 78,000 file versions including Word, PowerPoint, and ODT documents) under a leakage-free temporal train/validation/test protocol with a frozen configuration. On the held-out test split, the detector reached F1 = 0.9996 (95\% CI 0.9993--0.9999) at a 0.12\% false-alarm rate and 0\% false alarms on office and image files, against F1 = 0.893 for the best entropy baseline. It maintained 97--100\% recall on four of five ransomware families withheld from training (82\% on base64-encoded output). On 614 files encrypted by seven real ransomware strains (Dharma, Maze, Netwalker, NotPetya, Phobos, Ryuk, and Sodinokibi) from the NapierOne corpus, the frozen model detected 99.0\% versus 85.7\% for an entropy threshold. Across 225 attack scenarios, per-file restore recovered 99.87\% of files correctly and lost 0.09\% of legitimate updates, versus 36.3\% lost by snapshot rollback. Content-defined chunking stores the data in 7.39× less space versus 4.48× for file-level hashing, and encryption added 0.3\%. Code, protocol, and a privacy-preserving data-collection agent are released for reproducibility.
+We evaluated 929 MB of real version histories from five public repositories (about 78,000 file versions) under a leakage-free temporal protocol with a frozen configuration. On the held-out test split, the detector reached F1 = 0.9996 at a 0.12\% false-alarm rate, against 0.893 for the best entropy baseline, and kept 97--100\% recall on four of five withheld attack families. On 614 files encrypted by seven real ransomware strains, it detected 99.0\%, versus 85.7\% for an entropy threshold. Per-file restore recovered 99.87\% of files while losing 0.09\% of legitimate updates, versus 36.3\% for snapshot rollback. Chunking reduced storage 7.39×, and encryption added 0.3\%.
 \end{abstract}
 
 \begin{highlights}
@@ -71,7 +71,7 @@ We evaluated 929 MB of real version histories from five public repositories (220
 \end{highlights}
 
 \begin{keyword}
-secure deduplication \sep ransomware detection \sep backup and recovery \sep data mining \sep message-locked encryption \sep restore point selection
+secure deduplication \sep ransomware detection \sep data backup \sep content-defined chunking \sep data mining \sep message-locked encryption \sep restore point selection
 \end{keyword}
 
 \end{frontmatter}
