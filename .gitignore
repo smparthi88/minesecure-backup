@@ -4,3 +4,4 @@ __pycache__/
 results/transitions.pkl
 results/protocol_*.pkl
 results/external_*.pkl
+results/gnn/graphs_*.pkl
