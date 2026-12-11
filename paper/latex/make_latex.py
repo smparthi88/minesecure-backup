@@ -192,7 +192,7 @@ PRE = r"""%% Manuscript for submission to Computers & Security (Elsevier)
 \ead{jimphilip220@gmail.com}
 \cortext[cor1]{Corresponding author.}
 
-\affiliation[jj]{organization={Department of Information Technology, JJ College of Engineering and Technology},
+\affiliation[jj]{organization={Department of Computer Science and Engineering, JJ College of Engineering and Technology},
             city={Tiruchirappalli},
             postcode={621 215},
             state={Tamil Nadu},
