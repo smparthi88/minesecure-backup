@@ -1,0 +1,9 @@
+  built test seed 1: 220 graphs
+  built test seed 2: 220 graphs
+  built test seed 3: 220 graphs
+  built test seed 4: 220 graphs
+  built test seed 5: 220 graphs
+rf_node F1 0.9987 backupFA 0.1136
+rf_context F1 0.9991 backupFA 0.0091
+sign_rf F1 0.9992 backupFA 0.0
+sign_hgb F1 0.9985 backupFA 0.1273

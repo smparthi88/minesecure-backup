@@ -1,0 +1,170 @@
+{
+  "rf_node": {
+    "per_repo": {
+      "flask": {
+        "F1": 0.9999097742549908,
+        "FPR": 0.0,
+        "backup_false_alarm": 0.0,
+        "backup_detection": 1.0
+      },
+      "jekyll": {
+        "F1": 0.9948508830784357,
+        "FPR": 0.00527350010895241,
+        "backup_false_alarm": 0.40170940170940167,
+        "backup_detection": 1.0
+      },
+      "pandoc": {
+        "F1": 0.999751582403747,
+        "FPR": 0.00039146080713409805,
+        "backup_false_alarm": 0.017543859649122806,
+        "backup_detection": 1.0
+      },
+      "pydocx": {
+        "F1": 0.9998149428775589,
+        "FPR": 0.0,
+        "backup_false_alarm": 0.0,
+        "backup_detection": 1.0
+      },
+      "requests": {
+        "F1": 0.9977423266150612,
+        "FPR": 0.0027527437294277077,
+        "backup_false_alarm": 0.10526315789473684,
+        "backup_detection": 1.0
+      }
+    },
+    "pooled_clean_backups": 212,
+    "pooled_backup_false_alarm": 0.09748427672955975,
+    "pooled_backup_false_alarm_ci": [
+      0.0657042145884,
+      0.14668116431909514
+    ],
+    "mean_F1": 0.9984139018459587,
+    "mean_backup_detection": 1.0
+  },
+  "rf_context": {
+    "per_repo": {
+      "flask": {
+        "F1": 0.9994006687641731,
+        "FPR": 0.00014147540774743194,
+        "backup_false_alarm": 0.0,
+        "backup_detection": 0.9893162393162394
+      },
+      "jekyll": {
+        "F1": 0.9967324918767865,
+        "FPR": 0.0032729439613262655,
+        "backup_false_alarm": 0.13675213675213674,
+        "backup_detection": 1.0
+      },
+      "pandoc": {
+        "F1": 0.9998518287559746,
+        "FPR": 0.00015063922527507552,
+        "backup_false_alarm": 0.0,
+        "backup_detection": 0.9971264367816092
+      },
+      "pydocx": {
+        "F1": 0.9994642534182385,
+        "FPR": 0.0,
+        "backup_false_alarm": 0.0,
+        "backup_detection": 0.9935897435897436
+      },
+      "requests": {
+        "F1": 0.9979733031326878,
+        "FPR": 0.001911133752499191,
+        "backup_false_alarm": 0.05263157894736842,
+        "backup_detection": 0.9934210526315789
+      }
+    },
+    "pooled_clean_backups": 212,
+    "pooled_backup_false_alarm": 0.03459119496855346,
+    "pooled_backup_false_alarm_ci": [
+      0.01608445290242097,
+      0.06657616488395571
+    ],
+    "mean_F1": 0.9986845091895721,
+    "mean_backup_detection": 0.9946906944638343
+  },
+  "sign_rf": {
+    "per_repo": {
+      "flask": {
+        "F1": 0.9992219848229892,
+        "FPR": 0.00010547439971920714,
+        "backup_false_alarm": 0.0,
+        "backup_detection": 0.9850427350427351
+      },
+      "jekyll": {
+        "F1": 0.9970914570297379,
+        "FPR": 0.0028153411942815464,
+        "backup_false_alarm": 0.07692307692307693,
+        "backup_detection": 0.9978632478632479
+      },
+      "pandoc": {
+        "F1": 0.9998845086552999,
+        "FPR": 9.033462765255277e-05,
+        "backup_false_alarm": 0.0,
+        "backup_detection": 0.9985632183908045
+      },
+      "pydocx": {
+        "F1": 0.9994033632501709,
+        "FPR": 0.0,
+        "backup_false_alarm": 0.0,
+        "backup_detection": 0.9935897435897436
+      },
+      "requests": {
+        "F1": 0.9979203304096459,
+        "FPR": 0.0017276474028337663,
+        "backup_false_alarm": 0.05263157894736842,
+        "backup_detection": 0.9934210526315789
+      }
+    },
+    "pooled_clean_backups": 212,
+    "pooled_backup_false_alarm": 0.02358490566037736,
+    "pooled_backup_false_alarm_ci": [
+      0.01011502052607743,
+      0.05401348852871091
+    ],
+    "mean_F1": 0.9987043288335687,
+    "mean_backup_detection": 0.9936959995036219
+  },
+  "sign_hgb": {
+    "per_repo": {
+      "flask": {
+        "F1": 0.9990109116157643,
+        "FPR": 0.0007384556159436909,
+        "backup_false_alarm": 0.025641025641025644,
+        "backup_detection": 0.9957264957264957
+      },
+      "jekyll": {
+        "F1": 0.9929869057880487,
+        "FPR": 0.007255125870918725,
+        "backup_false_alarm": 0.47008547008547,
+        "backup_detection": 1.0
+      },
+      "pandoc": {
+        "F1": 0.9997685450676039,
+        "FPR": 0.00039146080713409805,
+        "backup_false_alarm": 0.017543859649122806,
+        "backup_detection": 1.0
+      },
+      "pydocx": {
+        "F1": 0.9994813028626751,
+        "FPR": 0.0008748803116408946,
+        "backup_false_alarm": 0.025641025641025644,
+        "backup_detection": 0.9978632478632479
+      },
+      "requests": {
+        "F1": 0.9981423298177488,
+        "FPR": 0.0022708943948509686,
+        "backup_false_alarm": 0.07894736842105263,
+        "backup_detection": 1.0
+      }
+    },
+    "pooled_clean_backups": 212,
+    "pooled_backup_false_alarm": 0.11477987421383647,
+    "pooled_backup_false_alarm_ci": [
+      0.07726437297059426,
+      0.1629191690342834
+    ],
+    "mean_F1": 0.9978779990303682,
+    "mean_backup_detection": 0.9987179487179486
+  }
+}

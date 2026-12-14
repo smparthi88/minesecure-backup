@@ -1,0 +1,118 @@
+{
+  "n_real_files": 614,
+  "strains": {
+    "DHARMA": 86,
+    "MAZE": 86,
+    "NETWALKER": 86,
+    "NOTPETYA": 98,
+    "PHOBOS": 86,
+    "RYUK": 86,
+    "SODINOKIBI": 86
+  },
+  "results": {
+    "rf_node": {
+      "real_file_recall": 0.9912587412587412,
+      "n_real_nodes": 8008,
+      "recall_by_strain": {
+        "DHARMA": 0.9903846153846154,
+        "MAZE": 0.9877622377622378,
+        "NETWALKER": 0.9903846153846154,
+        "NOTPETYA": 1.0,
+        "PHOBOS": 0.993006993006993,
+        "RYUK": 0.9868881118881119,
+        "SODINOKIBI": 0.9903846153846154
+      },
+      "recall_by_k": {
+        "1": 0.9967532467532467,
+        "20": 0.9904220779220779,
+        "5": 0.9935064935064936
+      },
+      "benign_FPR_in_injected_backups": 0.0011504170261719873,
+      "backup_detection": 0.9989177489177489,
+      "backup_detection_by_k": {
+        "1": 0.9967532467532467,
+        "20": 1.0,
+        "5": 1.0
+      },
+      "clean_backup_false_alarm": 0.09090909090909091
+    },
+    "rf_context": {
+      "real_file_recall": 0.9825174825174825,
+      "n_real_nodes": 8008,
+      "recall_by_strain": {
+        "DHARMA": 0.9694055944055944,
+        "MAZE": 0.9991258741258742,
+        "NETWALKER": 0.9886363636363636,
+        "NOTPETYA": 0.9711538461538461,
+        "PHOBOS": 0.9571678321678322,
+        "RYUK": 0.9965034965034965,
+        "SODINOKIBI": 0.9956293706293706
+      },
+      "recall_by_k": {
+        "1": 0.9448051948051948,
+        "20": 0.9918831168831169,
+        "5": 0.9525974025974026
+      },
+      "benign_FPR_in_injected_backups": 0.0003697769012695674,
+      "backup_detection": 0.9816017316017316,
+      "backup_detection_by_k": {
+        "1": 0.9448051948051948,
+        "20": 1.0,
+        "5": 1.0
+      },
+      "clean_backup_false_alarm": 0.0
+    },
+    "sign_rf": {
+      "real_file_recall": 0.9798951048951049,
+      "n_real_nodes": 8008,
+      "recall_by_strain": {
+        "DHARMA": 0.9554195804195804,
+        "MAZE": 1.0,
+        "NETWALKER": 0.9921328671328671,
+        "NOTPETYA": 0.9737762237762237,
+        "PHOBOS": 0.9379370629370629,
+        "RYUK": 1.0,
+        "SODINOKIBI": 1.0
+      },
+      "recall_by_k": {
+        "1": 0.9415584415584416,
+        "20": 0.989448051948052,
+        "5": 0.9493506493506494
+      },
+      "benign_FPR_in_injected_backups": 0.0002876042565429968,
+      "backup_detection": 0.9805194805194806,
+      "backup_detection_by_k": {
+        "1": 0.9415584415584416,
+        "20": 1.0,
+        "5": 1.0
+      },
+      "clean_backup_false_alarm": 0.0
+    },
+    "sign_hgb": {
+      "real_file_recall": 1.0,
+      "n_real_nodes": 8008,
+      "recall_by_strain": {
+        "DHARMA": 1.0,
+        "MAZE": 1.0,
+        "NETWALKER": 1.0,
+        "NOTPETYA": 1.0,
+        "PHOBOS": 1.0,
+        "RYUK": 1.0,
+        "SODINOKIBI": 1.0
+      },
+      "recall_by_k": {
+        "1": 1.0,
+        "20": 1.0,
+        "5": 1.0
+      },
+      "benign_FPR_in_injected_backups": 0.001232589670898558,
+      "backup_detection": 1.0,
+      "backup_detection_by_k": {
+        "1": 1.0,
+        "20": 1.0,
+        "5": 1.0
+      },
+      "clean_backup_false_alarm": 0.09090909090909091
+    }
+  }
+}
