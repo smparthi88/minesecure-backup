@@ -1,0 +1,15 @@
+  built train seed 1: 624 graphs
+  built val seed 1: 220 graphs
+  built train seed 2: 624 graphs
+  built val seed 2: 220 graphs
+  built train seed 3: 624 graphs
+  built val seed 3: 220 graphs
+  built train seed 4: 624 graphs
+  built val seed 4: 220 graphs
+  built train seed 5: 624 graphs
+  built val seed 5: 220 graphs
+rf_node {'val_node_FPR': 0.0006, 'val_node_F1': 0.9995, 'val_backup_false_alarm': 0.0455, 'val_backup_detection': 1.0}
+rf_context {'val_node_FPR': 0.0004, 'val_node_F1': 0.9995, 'val_backup_false_alarm': 0.0, 'val_backup_detection': 0.9955}
+sign_rf {'val_node_FPR': 0.0002, 'val_node_F1': 0.9995, 'val_backup_false_alarm': 0.0, 'val_backup_detection': 0.9955}
+sign_hgb {'val_node_FPR': 0.0008, 'val_node_F1': 0.9992, 'val_backup_false_alarm': 0.0455, 'val_backup_detection': 1.0}
+FROZEN: rf_context
