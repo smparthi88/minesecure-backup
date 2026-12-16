@@ -1,0 +1,73 @@
+{
+  "selection": [
+    {
+      "detector": "ours",
+      "model": "logreg",
+      "threshold": 0.8752219673950977,
+      "val_F1": 0.8869307663828211,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.7985333333333333
+    },
+    {
+      "detector": "ours",
+      "model": "random_forest",
+      "threshold": 0.6550499999999996,
+      "val_F1": 0.9971312295683501,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9964
+    },
+    {
+      "detector": "ours",
+      "model": "hgb",
+      "threshold": 0.7363448143179172,
+      "val_F1": 0.9976661999066478,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9974666666666666
+    },
+    {
+      "detector": "entropy_ml",
+      "model": "logreg",
+      "threshold": 0.8495109060329321,
+      "val_F1": 0.8595705940368712,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.7553333333333333
+    },
+    {
+      "detector": "entropy_ml",
+      "model": "random_forest",
+      "threshold": 0.8131166666666665,
+      "val_F1": 0.988697524219591,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9797333333333333
+    },
+    {
+      "detector": "entropy_ml",
+      "model": "hgb",
+      "threshold": 0.9395951630634525,
+      "val_F1": 0.9905977165883143,
+      "val_FPR": 0.0048828125,
+      "val_recall": 0.9833333333333333
+    }
+  ],
+  "frozen": {
+    "ours": {
+      "detector": "ours",
+      "model": "hgb",
+      "threshold": 0.7363448143179172,
+      "val_F1": 0.9976661999066478,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9974666666666666
+    },
+    "entropy_ml": {
+      "detector": "entropy_ml",
+      "model": "hgb",
+      "threshold": 0.9395951630634525,
+      "val_F1": 0.9905977165883143,
+      "val_FPR": 0.0048828125,
+      "val_recall": 0.9833333333333333
+    }
+  },
+  "selection_rule": "max validation F1 s.t. validation FPR <= 1%; threshold = 99.5th pct of validation-benign scores, floored at 0.5",
+  "code_commit": "2e6df87137cbf541f900230e56d378062d360b5e",
+  "frozen_at": "2026-12-16 04:25:00 Asia"
+}

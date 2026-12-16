@@ -7,3 +7,4 @@ results/external_*.pkl
 results/gnn/graphs_*.pkl
 results/gnn/cache/
 results/v2/v2_*.pkl
+results/v3/v3_*.pkl
