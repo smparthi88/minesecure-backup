@@ -1,0 +1,265 @@
+{
+  "selection": [
+    {
+      "regime": "v1_families",
+      "detector": "ours",
+      "model": "logreg",
+      "threshold": 0.5,
+      "val_F1": 0.9968017057569295,
+      "val_FPR": 0.004557291666666667,
+      "val_recall": 0.9973333333333333
+    },
+    {
+      "regime": "v1_families",
+      "detector": "ours",
+      "model": "random_forest",
+      "threshold": 0.5,
+      "val_F1": 0.9995999466595544,
+      "val_FPR": 0.0003255208333333333,
+      "val_recall": 0.9994666666666666
+    },
+    {
+      "regime": "v1_families",
+      "detector": "ours",
+      "model": "hgb",
+      "threshold": 0.5,
+      "val_F1": 0.9996000533262233,
+      "val_FPR": 0.0006510416666666666,
+      "val_recall": 0.9997333333333334
+    },
+    {
+      "regime": "v1_families",
+      "detector": "entropy_ml",
+      "model": "logreg",
+      "threshold": 0.7991225651687786,
+      "val_F1": 0.9343520090548951,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.8805333333333333
+    },
+    {
+      "regime": "v1_families",
+      "detector": "entropy_ml",
+      "model": "random_forest",
+      "threshold": 0.7342999999999998,
+      "val_F1": 0.9915651358950328,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9874666666666667
+    },
+    {
+      "regime": "v1_families",
+      "detector": "entropy_ml",
+      "model": "hgb",
+      "threshold": 0.9813152728183315,
+      "val_F1": 0.9849056603773585,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9744
+    },
+    {
+      "regime": "v1_families",
+      "detector": "dedup_ratio_ml",
+      "model": "logreg",
+      "threshold": 0.8878467742022128,
+      "val_F1": 0.18680789600385173,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.10346666666666667
+    },
+    {
+      "regime": "v1_families",
+      "detector": "dedup_ratio_ml",
+      "model": "random_forest",
+      "threshold": 1.0,
+      "val_F1": 0.0,
+      "val_FPR": 0.0,
+      "val_recall": 0.0
+    },
+    {
+      "regime": "v1_families",
+      "detector": "dedup_ratio_ml",
+      "model": "hgb",
+      "threshold": 0.9134337303752114,
+      "val_F1": 0.21304863582443656,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.11973333333333333
+    },
+    {
+      "regime": "all_families",
+      "detector": "ours",
+      "model": "logreg",
+      "threshold": 0.8504710362303233,
+      "val_F1": 0.9650946643717728,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9345333333333333
+    },
+    {
+      "regime": "all_families",
+      "detector": "ours",
+      "model": "random_forest",
+      "threshold": 0.5,
+      "val_F1": 0.9992668133040058,
+      "val_FPR": 0.0022786458333333335,
+      "val_recall": 0.9994666666666666
+    },
+    {
+      "regime": "all_families",
+      "detector": "ours",
+      "model": "hgb",
+      "threshold": 0.5,
+      "val_F1": 0.9996001066382298,
+      "val_FPR": 0.0016276041666666667,
+      "val_recall": 0.9998666666666667
+    },
+    {
+      "regime": "all_families",
+      "detector": "entropy_ml",
+      "model": "logreg",
+      "threshold": 0.8405225273336289,
+      "val_F1": 0.8718949343339587,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.7745333333333333
+    },
+    {
+      "regime": "all_families",
+      "detector": "entropy_ml",
+      "model": "random_forest",
+      "threshold": 0.7931166666666665,
+      "val_F1": 0.9901242861941552,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9825333333333334
+    },
+    {
+      "regime": "all_families",
+      "detector": "entropy_ml",
+      "model": "hgb",
+      "threshold": 0.973028846544066,
+      "val_F1": 0.987334950148208,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9770666666666666
+    },
+    {
+      "regime": "all_families",
+      "detector": "dedup_ratio_ml",
+      "model": "logreg",
+      "threshold": 0.806823149261339,
+      "val_F1": 0.20062245630835532,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.11173333333333334
+    },
+    {
+      "regime": "all_families",
+      "detector": "dedup_ratio_ml",
+      "model": "random_forest",
+      "threshold": 1.0,
+      "val_F1": 0.0,
+      "val_FPR": 0.0,
+      "val_recall": 0.0
+    },
+    {
+      "regime": "all_families",
+      "detector": "dedup_ratio_ml",
+      "model": "hgb",
+      "threshold": 0.9058689242969992,
+      "val_F1": 0.3158130673540289,
+      "val_FPR": 0.004557291666666667,
+      "val_recall": 0.18786666666666665
+    }
+  ],
+  "frozen": {
+    "v1_families/ours": {
+      "regime": "v1_families",
+      "detector": "ours",
+      "model": "hgb",
+      "threshold": 0.5,
+      "val_F1": 0.9996000533262233,
+      "val_FPR": 0.0006510416666666666,
+      "val_recall": 0.9997333333333334
+    },
+    "v1_families/entropy_ml": {
+      "regime": "v1_families",
+      "detector": "entropy_ml",
+      "model": "random_forest",
+      "threshold": 0.7342999999999998,
+      "val_F1": 0.9915651358950328,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9874666666666667
+    },
+    "v1_families/dedup_ratio_ml": {
+      "regime": "v1_families",
+      "detector": "dedup_ratio_ml",
+      "model": "hgb",
+      "threshold": 0.9134337303752114,
+      "val_F1": 0.21304863582443656,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.11973333333333333
+    },
+    "all_families/ours": {
+      "regime": "all_families",
+      "detector": "ours",
+      "model": "hgb",
+      "threshold": 0.5,
+      "val_F1": 0.9996001066382298,
+      "val_FPR": 0.0016276041666666667,
+      "val_recall": 0.9998666666666667
+    },
+    "all_families/entropy_ml": {
+      "regime": "all_families",
+      "detector": "entropy_ml",
+      "model": "random_forest",
+      "threshold": 0.7931166666666665,
+      "val_F1": 0.9901242861941552,
+      "val_FPR": 0.005208333333333333,
+      "val_recall": 0.9825333333333334
+    },
+    "all_families/dedup_ratio_ml": {
+      "regime": "all_families",
+      "detector": "dedup_ratio_ml",
+      "model": "hgb",
+      "threshold": 0.9058689242969992,
+      "val_F1": 0.3158130673540289,
+      "val_FPR": 0.004557291666666667,
+      "val_recall": 0.18786666666666665
+    }
+  },
+  "selection_rule": "per detector and regime: max validation F1 subject to validation FPR <= 1% (else max F1); threshold = 99.5th pct of validation-benign scores, floored at 0.5",
+  "v1_frozen_model": {
+    "model": "random_forest",
+    "features": "full",
+    "columns": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "threshold_rule": "quantile(val_benign, 0.995) floored at 0.5 (non-iforest)",
+    "threshold": 0.5,
+    "selection_criterion": "max validation F1 s.t. validation FPR <= 1%",
+    "val_F1": 0.9998666844420745,
+    "val_FPR": 0.0003255208333333333,
+    "split": {
+      "train": [
+        0.0,
+        0.6
+      ],
+      "val": [
+        0.6,
+        0.8
+      ],
+      "test": [
+        0.8,
+        1.0
+      ]
+    },
+    "train_rows": 12313,
+    "val_rows": 6822,
+    "code_commit": "e660b04f31265f85b45baf6fef7ffcb9dc9e07b2",
+    "frozen_at": "2026-11-23 14:28:16 Asia"
+  },
+  "code_commit": "9f1e5a2168fdf05570442993ea78578bf41d5de0",
+  "frozen_at": "2026-12-16 04:18:34 Asia"
+}
