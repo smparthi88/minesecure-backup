@@ -1,0 +1,693 @@
+{
+  "n_test_benign": 3477,
+  "detectors": {
+    "v3/ours": {
+      "threshold": 0.7363448143179172,
+      "standard": {
+        "FPR": 0.014092608570606844,
+        "FPR_highent": 0.04063604240282685,
+        "recall": 0.9986,
+        "precision": 0.9967394197498004,
+        "F1": 0.9976688424137472,
+        "n_benign": 3477,
+        "n_attack": 15000,
+        "recall_full": 0.9993333333333333,
+        "recall_intermittent": 1.0,
+        "recall_stripe16": 0.9993333333333333,
+        "recall_header": 0.9993333333333333,
+        "recall_base64": 1.0,
+        "recall_compress_encrypt": 1.0,
+        "recall_base32": 1.0,
+        "recall_hex": 1.0,
+        "recall_ascii85": 1.0,
+        "recall_sparse": 0.988
+      },
+      "standard_ci": {
+        "FPR": [
+          0.010165563741638203,
+          0.017796610169491526
+        ],
+        "recall": [
+          0.9979345725897795,
+          0.9991370984303932
+        ],
+        "F1": [
+          0.9971328265890078,
+          0.9982120135124415
+        ]
+      },
+      "stealth": {
+        "FPR": 0.014092608570606844,
+        "FPR_highent": 0.04063604240282685,
+        "recall": 0.9898082338742121,
+        "precision": 0.9934051144010767,
+        "F1": 0.9916034123732115,
+        "n_benign": 3477,
+        "n_attack": 7457,
+        "recall_full+stealth": 1.0,
+        "recall_intermittent+stealth": 0.9931506849315068,
+        "recall_stripe16+stealth": 0.9986357435197817,
+        "recall_header+stealth": 0.9986666666666667,
+        "recall_base64+stealth": 0.9923076923076923,
+        "recall_compress_encrypt+stealth": 0.9608865710560626,
+        "recall_base32+stealth": 0.9986263736263736,
+        "recall_hex+stealth": 0.9809004092769441,
+        "recall_ascii85+stealth": 0.9934980494148244,
+        "recall_sparse+stealth": 0.9820936639118457
+      },
+      "stealth_ci": {
+        "FPR": [
+          0.00999685844802443,
+          0.01806830164784147
+        ],
+        "recall": [
+          0.987421680420127,
+          0.9919810538617186
+        ],
+        "F1": [
+          0.9900164759899487,
+          0.9930062169185706
+        ]
+      },
+      "overall": {
+        "FPR": 0.014092608570606844,
+        "FPR_highent": 0.04063604240282685,
+        "recall": 0.9956806341007258,
+        "precision": 0.9978133785532598,
+        "F1": 0.9967458654660546,
+        "n_benign": 3477,
+        "n_attack": 22457
+      },
+      "damage_by_fraction": {
+        "[0.0, 0.02)": {
+          "recall": 0.6677852348993288,
+          "n": 298
+        },
+        "[0.02, 0.05)": {
+          "recall": 0.9308755760368663,
+          "n": 651
+        },
+        "[0.05, 0.1)": {
+          "recall": 0.9899451553930531,
+          "n": 1094
+        },
+        "[0.1, 0.25)": {
+          "recall": 0.9980732177263969,
+          "n": 2076
+        },
+        "[0.25, 0.5)": {
+          "recall": 0.9995493465525012,
+          "n": 2219
+        },
+        "[0.5, 1.01)": {
+          "recall": 1.0,
+          "n": 940
+        }
+      }
+    },
+    "v3/entropy_ml": {
+      "threshold": 0.9395951630634525,
+      "standard": {
+        "FPR": 0.03710094909404659,
+        "FPR_highent": 0.21201413427561838,
+        "recall": 0.9848,
+        "precision": 0.9913428628951078,
+        "F1": 0.9880605999799339,
+        "n_benign": 3477,
+        "n_attack": 15000,
+        "recall_full": 0.9993333333333333,
+        "recall_intermittent": 0.9773333333333334,
+        "recall_stripe16": 0.996,
+        "recall_header": 0.978,
+        "recall_base64": 0.992,
+        "recall_compress_encrypt": 1.0,
+        "recall_base32": 0.9966666666666667,
+        "recall_hex": 0.9946666666666667,
+        "recall_ascii85": 0.9986666666666667,
+        "recall_sparse": 0.9153333333333333
+      },
+      "standard_ci": {
+        "FPR": [
+          0.030553309024532346,
+          0.04342756145911088
+        ],
+        "recall": [
+          0.9828510612981706,
+          0.9867923564293989
+        ],
+        "F1": [
+          0.9868272927072398,
+          0.9892548661395053
+        ]
+      },
+      "stealth": {
+        "FPR": 0.03710094909404659,
+        "FPR_highent": 0.21201413427561838,
+        "recall": 0.9519914174601046,
+        "precision": 0.982152739346984,
+        "F1": 0.9668369084099422,
+        "n_benign": 3477,
+        "n_attack": 7457,
+        "recall_full+stealth": 0.9865047233468286,
+        "recall_intermittent+stealth": 0.9383561643835616,
+        "recall_stripe16+stealth": 0.9822646657571623,
+        "recall_header+stealth": 0.9533333333333334,
+        "recall_base64+stealth": 0.9692307692307692,
+        "recall_compress_encrypt+stealth": 0.9869621903520208,
+        "recall_base32+stealth": 0.9821428571428571,
+        "recall_hex+stealth": 0.9604365620736699,
+        "recall_ascii85+stealth": 0.9921976592977894,
+        "recall_sparse+stealth": 0.7617079889807162
+      },
+      "stealth_ci": {
+        "FPR": [
+          0.030146388046286932,
+          0.043732367769214894
+        ],
+        "recall": [
+          0.9468759590001414,
+          0.9572011644244117
+        ],
+        "F1": [
+          0.9639240570666384,
+          0.9698763062540158
+        ]
+      },
+      "overall": {
+        "FPR": 0.03710094909404659,
+        "FPR_highent": 0.21201413427561838,
+        "recall": 0.9739056864229416,
+        "precision": 0.9941363636363636,
+        "F1": 0.9839170434352296,
+        "n_benign": 3477,
+        "n_attack": 22457
+      },
+      "damage_by_fraction": {
+        "[0.0, 0.02)": {
+          "recall": 0.46308724832214765,
+          "n": 298
+        },
+        "[0.02, 0.05)": {
+          "recall": 0.8079877112135176,
+          "n": 651
+        },
+        "[0.05, 0.1)": {
+          "recall": 0.9131627056672761,
+          "n": 1094
+        },
+        "[0.1, 0.25)": {
+          "recall": 0.9836223506743738,
+          "n": 2076
+        },
+        "[0.25, 0.5)": {
+          "recall": 0.9882830103650293,
+          "n": 2219
+        },
+        "[0.5, 1.01)": {
+          "recall": 0.9946808510638298,
+          "n": 940
+        }
+      }
+    },
+    "v1/ours_frozen": {
+      "threshold": 0.5,
+      "standard": {
+        "FPR": 0.0011504170261719873,
+        "FPR_highent": 0.0,
+        "recall": 0.7646666666666667,
+        "precision": 0.9996513857416769,
+        "F1": 0.8665105386416861,
+        "n_benign": 3477,
+        "n_attack": 15000,
+        "recall_full": 0.9993333333333333,
+        "recall_intermittent": 1.0,
+        "recall_stripe16": 1.0,
+        "recall_header": 0.9993333333333333,
+        "recall_base64": 1.0,
+        "recall_compress_encrypt": 0.3406666666666667,
+        "recall_base32": 0.3413333333333333,
+        "recall_hex": 0.005333333333333333,
+        "recall_ascii85": 1.0,
+        "recall_sparse": 0.9606666666666667
+      },
+      "standard_ci": {
+        "FPR": [
+          0.00028352305973358737,
+          0.0025572569950072805
+        ],
+        "recall": [
+          0.7574849619897462,
+          0.7712449548870348
+        ],
+        "F1": [
+          0.8618952875603182,
+          0.8706865933284811
+        ]
+      },
+      "stealth": {
+        "FPR": 0.0011504170261719873,
+        "FPR_highent": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "F1": 0.0,
+        "n_benign": 3477,
+        "n_attack": 7457,
+        "recall_full+stealth": 0.0,
+        "recall_intermittent+stealth": 0.0,
+        "recall_stripe16+stealth": 0.0,
+        "recall_header+stealth": 0.0,
+        "recall_base64+stealth": 0.0,
+        "recall_compress_encrypt+stealth": 0.0,
+        "recall_base32+stealth": 0.0,
+        "recall_hex+stealth": 0.0,
+        "recall_ascii85+stealth": 0.0,
+        "recall_sparse+stealth": 0.0
+      },
+      "stealth_ci": {
+        "FPR": [
+          0.0002837644210061402,
+          0.0023279861604254106
+        ],
+        "recall": [
+          0.0,
+          0.0
+        ],
+        "F1": [
+          0.0,
+          0.0
+        ]
+      },
+      "overall": {
+        "FPR": 0.0011504170261719873,
+        "FPR_highent": 0.0,
+        "recall": 0.510753885202832,
+        "precision": 0.9996513857416769,
+        "F1": 0.6760779228434175,
+        "n_benign": 3477,
+        "n_attack": 22457
+      },
+      "damage_by_fraction": {
+        "[0.0, 0.02)": {
+          "recall": 0.0,
+          "n": 298
+        },
+        "[0.02, 0.05)": {
+          "recall": 0.0,
+          "n": 651
+        },
+        "[0.05, 0.1)": {
+          "recall": 0.0,
+          "n": 1094
+        },
+        "[0.1, 0.25)": {
+          "recall": 0.0,
+          "n": 2076
+        },
+        "[0.25, 0.5)": {
+          "recall": 0.0,
+          "n": 2219
+        },
+        "[0.5, 1.01)": {
+          "recall": 0.0,
+          "n": 940
+        }
+      }
+    },
+    "v2/ours": {
+      "threshold": 0.5,
+      "standard": {
+        "FPR": 0.00546448087431694,
+        "FPR_highent": 0.0,
+        "recall": 0.9996666666666667,
+        "precision": 0.9987345144531771,
+        "F1": 0.9992003731591923,
+        "n_benign": 3477,
+        "n_attack": 15000,
+        "recall_full": 0.9993333333333333,
+        "recall_intermittent": 1.0,
+        "recall_stripe16": 1.0,
+        "recall_header": 0.9993333333333333,
+        "recall_base64": 1.0,
+        "recall_compress_encrypt": 1.0,
+        "recall_base32": 1.0,
+        "recall_hex": 1.0,
+        "recall_ascii85": 1.0,
+        "recall_sparse": 0.998
+      },
+      "standard_ci": {
+        "FPR": [
+          0.0031690699036224877,
+          0.008242644394538022
+        ],
+        "recall": [
+          0.9993350908956391,
+          0.9999332799572992
+        ],
+        "F1": [
+          0.9988626539500911,
+          0.9995012170295855
+        ]
+      },
+      "stealth": {
+        "FPR": 0.00546448087431694,
+        "FPR_highent": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "F1": 0.0,
+        "n_benign": 3477,
+        "n_attack": 7457,
+        "recall_full+stealth": 0.0,
+        "recall_intermittent+stealth": 0.0,
+        "recall_stripe16+stealth": 0.0,
+        "recall_header+stealth": 0.0,
+        "recall_base64+stealth": 0.0,
+        "recall_compress_encrypt+stealth": 0.0,
+        "recall_base32+stealth": 0.0,
+        "recall_hex+stealth": 0.0,
+        "recall_ascii85+stealth": 0.0,
+        "recall_sparse+stealth": 0.0
+      },
+      "stealth_ci": {
+        "FPR": [
+          0.003185566546400875,
+          0.008035069286992777
+        ],
+        "recall": [
+          0.0,
+          0.0
+        ],
+        "F1": [
+          0.0,
+          0.0
+        ]
+      },
+      "overall": {
+        "FPR": 0.00546448087431694,
+        "FPR_highent": 0.0,
+        "recall": 0.6677205325733624,
+        "precision": 0.9987345144531771,
+        "F1": 0.8003522724240079,
+        "n_benign": 3477,
+        "n_attack": 22457
+      },
+      "damage_by_fraction": {
+        "[0.0, 0.02)": {
+          "recall": 0.0,
+          "n": 298
+        },
+        "[0.02, 0.05)": {
+          "recall": 0.0,
+          "n": 651
+        },
+        "[0.05, 0.1)": {
+          "recall": 0.0,
+          "n": 1094
+        },
+        "[0.1, 0.25)": {
+          "recall": 0.0,
+          "n": 2076
+        },
+        "[0.25, 0.5)": {
+          "recall": 0.0,
+          "n": 2219
+        },
+        "[0.5, 1.01)": {
+          "recall": 0.0,
+          "n": 940
+        }
+      }
+    },
+    "v2/entropy_ml": {
+      "threshold": 0.7931166666666665,
+      "standard": {
+        "FPR": 0.0365257405809606,
+        "FPR_highent": 0.21908127208480566,
+        "recall": 0.9817333333333333,
+        "precision": 0.9914495388137077,
+        "F1": 0.9865675141526815,
+        "n_benign": 3477,
+        "n_attack": 15000,
+        "recall_full": 0.998,
+        "recall_intermittent": 0.9786666666666667,
+        "recall_stripe16": 0.9946666666666667,
+        "recall_header": 0.9753333333333334,
+        "recall_base64": 0.992,
+        "recall_compress_encrypt": 0.9993333333333333,
+        "recall_base32": 0.9966666666666667,
+        "recall_hex": 0.9946666666666667,
+        "recall_ascii85": 0.9966666666666667,
+        "recall_sparse": 0.8913333333333333
+      },
+      "standard_ci": {
+        "FPR": [
+          0.03023281325462002,
+          0.04295569619291692
+        ],
+        "recall": [
+          0.9796348608008194,
+          0.983768619330706
+        ],
+        "F1": [
+          0.9852603769922099,
+          0.9878519739094797
+        ]
+      },
+      "stealth": {
+        "FPR": 0.0365257405809606,
+        "FPR_highent": 0.21908127208480566,
+        "recall": 0.8455142818827946,
+        "precision": 0.9802549751243781,
+        "F1": 0.9079127366981065,
+        "n_benign": 3477,
+        "n_attack": 7457,
+        "recall_full+stealth": 0.9581646423751687,
+        "recall_intermittent+stealth": 0.8972602739726028,
+        "recall_stripe16+stealth": 0.9495225102319236,
+        "recall_header+stealth": 0.916,
+        "recall_base64+stealth": 0.8692307692307693,
+        "recall_compress_encrypt+stealth": 0.940026075619296,
+        "recall_base32+stealth": 0.8942307692307693,
+        "recall_hex+stealth": 0.5347885402455662,
+        "recall_ascii85+stealth": 0.9037711313394018,
+        "recall_sparse+stealth": 0.5785123966942148
+      },
+      "stealth_ci": {
+        "FPR": [
+          0.029965921897939597,
+          0.043274424769791715
+        ],
+        "recall": [
+          0.8372640048759695,
+          0.8537734045448158
+        ],
+        "F1": [
+          0.902831569354756,
+          0.9132889956764577
+        ]
+      },
+      "overall": {
+        "FPR": 0.0365257405809606,
+        "FPR_highent": 0.21908127208480566,
+        "recall": 0.9365008683261344,
+        "precision": 0.9939975423007845,
+        "F1": 0.9643929840651153,
+        "n_benign": 3477,
+        "n_attack": 22457
+      },
+      "damage_by_fraction": {
+        "[0.0, 0.02)": {
+          "recall": 0.33221476510067116,
+          "n": 298
+        },
+        "[0.02, 0.05)": {
+          "recall": 0.6497695852534562,
+          "n": 651
+        },
+        "[0.05, 0.1)": {
+          "recall": 0.8043875685557587,
+          "n": 1094
+        },
+        "[0.1, 0.25)": {
+          "recall": 0.9291907514450867,
+          "n": 2076
+        },
+        "[0.25, 0.5)": {
+          "recall": 0.9819738621000451,
+          "n": 2219
+        },
+        "[0.5, 1.01)": {
+          "recall": 0.9765957446808511,
+          "n": 940
+        }
+      }
+    },
+    "entropy_increase_gt_1": {
+      "threshold": 0.5,
+      "standard": {
+        "FPR": 0.0014380212827149843,
+        "FPR_highent": 0.0017667844522968198,
+        "recall": 0.6400666666666667,
+        "precision": 0.9994794919841765,
+        "F1": 0.780378769405836,
+        "n_benign": 3477,
+        "n_attack": 15000,
+        "recall_full": 0.892,
+        "recall_intermittent": 0.7193333333333334,
+        "recall_stripe16": 0.8886666666666667,
+        "recall_header": 0.836,
+        "recall_base64": 0.716,
+        "recall_compress_encrypt": 0.894,
+        "recall_base32": 0.04533333333333334,
+        "recall_hex": 0.006,
+        "recall_ascii85": 0.8833333333333333,
+        "recall_sparse": 0.52
+      },
+      "standard_ci": {
+        "FPR": [
+          0.0002854655251683599,
+          0.002858020729034709
+        ],
+        "recall": [
+          0.6325534934711027,
+          0.6474771999331327
+        ],
+        "F1": [
+          0.7747653013878945,
+          0.7859055306800525
+        ]
+      },
+      "stealth": {
+        "FPR": 0.0014380212827149843,
+        "FPR_highent": 0.0017667844522968198,
+        "recall": 0.44857181172053107,
+        "precision": 0.9985074626865672,
+        "F1": 0.6190432127324882,
+        "n_benign": 3477,
+        "n_attack": 7457,
+        "recall_full+stealth": 0.7530364372469636,
+        "recall_intermittent+stealth": 0.35205479452054794,
+        "recall_stripe16+stealth": 0.6630286493860846,
+        "recall_header+stealth": 0.6213333333333333,
+        "recall_base64+stealth": 0.5538461538461539,
+        "recall_compress_encrypt+stealth": 0.6675358539765319,
+        "recall_base32+stealth": 0.08653846153846154,
+        "recall_hex+stealth": 0.0068212824010914054,
+        "recall_ascii85+stealth": 0.6892067620286085,
+        "recall_sparse+stealth": 0.049586776859504134
+      },
+      "stealth_ci": {
+        "FPR": [
+          0.0002872634709231311,
+          0.002813197626075997
+        ],
+        "recall": [
+          0.43720708301886174,
+          0.46019763863830804
+        ],
+        "F1": [
+          0.6081555690803196,
+          0.6298576408504503
+        ]
+      },
+      "overall": {
+        "FPR": 0.0014380212827149843,
+        "FPR_highent": 0.0017667844522968198,
+        "recall": 0.5764794941443648,
+        "precision": 0.9996139294262991,
+        "F1": 0.7312471757794848,
+        "n_benign": 3477,
+        "n_attack": 22457
+      },
+      "damage_by_fraction": {
+        "[0.0, 0.02)": {
+          "recall": 0.0,
+          "n": 298
+        },
+        "[0.02, 0.05)": {
+          "recall": 0.0,
+          "n": 651
+        },
+        "[0.05, 0.1)": {
+          "recall": 0.0,
+          "n": 1094
+        },
+        "[0.1, 0.25)": {
+          "recall": 0.3015414258188825,
+          "n": 2076
+        },
+        "[0.25, 0.5)": {
+          "recall": 0.9062640829202343,
+          "n": 2219
+        },
+        "[0.5, 1.01)": {
+          "recall": 0.8436170212765958,
+          "n": 940
+        }
+      }
+    }
+  },
+  "v3_ours_lofo": [
+    {
+      "held_out": "full",
+      "recall_standard": 0.9993333333333333,
+      "recall_stealth": 1.0,
+      "FPR": 0.016681046879493816
+    },
+    {
+      "held_out": "intermittent",
+      "recall_standard": 1.0,
+      "recall_stealth": 0.9904109589041096,
+      "FPR": 0.013229795800977854
+    },
+    {
+      "held_out": "stripe16",
+      "recall_standard": 0.9986666666666667,
+      "recall_stealth": 0.9986357435197817,
+      "FPR": 0.012079378774805867
+    },
+    {
+      "held_out": "header",
+      "recall_standard": 0.9993333333333333,
+      "recall_stealth": 0.9973333333333333,
+      "FPR": 0.012079378774805867
+    },
+    {
+      "held_out": "base64",
+      "recall_standard": 1.0,
+      "recall_stealth": 0.9782051282051282,
+      "FPR": 0.008915731952832903
+    },
+    {
+      "held_out": "compress_encrypt",
+      "recall_standard": 0.914,
+      "recall_stealth": 0.500651890482399,
+      "FPR": 0.012079378774805867
+    },
+    {
+      "held_out": "base32",
+      "recall_standard": 1.0,
+      "recall_stealth": 0.9945054945054945,
+      "FPR": 0.010353753235547885
+    },
+    {
+      "held_out": "hex",
+      "recall_standard": 1.0,
+      "recall_stealth": 0.5893587994542974,
+      "FPR": 0.01006614897900489
+    },
+    {
+      "held_out": "ascii85",
+      "recall_standard": 0.9186666666666666,
+      "recall_stealth": 0.9648894668400521,
+      "FPR": 0.011216566005176877
+    },
+    {
+      "held_out": "sparse",
+      "recall_standard": 0.95,
+      "recall_stealth": 0.8264462809917356,
+      "FPR": 0.01179177451826287
+    }
+  ],
+  "completed_at": "2026-12-16 04:25:24 Asia",
+  "frozen_commit": "392e6c103550a8bb092bdb21aca45ed46eff6c8c"
+}
