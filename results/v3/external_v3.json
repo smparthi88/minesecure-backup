@@ -1,0 +1,68 @@
+{
+  "v3/ours": {
+    "benign_overwrite_FPR": 0.08628005657708628,
+    "n_benign": 707,
+    "stealth_recall": {
+      "full": 1.0,
+      "intermittent": 0.9603960396039604,
+      "stripe16": 1.0,
+      "header": 0.9335219236209336,
+      "base64": 1.0
+    },
+    "real_recall": 0.9869706840390879,
+    "n_real": 614,
+    "real_per_strain": {
+      "real_DHARMA": 0.9534883720930233,
+      "real_MAZE": 1.0,
+      "real_NETWALKER": 1.0,
+      "real_NOTPETYA": 1.0,
+      "real_PHOBOS": 0.9534883720930233,
+      "real_RYUK": 1.0,
+      "real_SODINOKIBI": 1.0
+    }
+  },
+  "v3/entropy_ml": {
+    "benign_overwrite_FPR": 0.3635077793493635,
+    "n_benign": 707,
+    "stealth_recall": {
+      "full": 0.9985855728429985,
+      "intermittent": 0.8076379066478077,
+      "stripe16": 0.9490806223479491,
+      "header": 0.6407355021216408,
+      "base64": 1.0
+    },
+    "real_recall": 0.8843648208469055,
+    "n_real": 614,
+    "real_per_strain": {
+      "real_DHARMA": 0.8023255813953488,
+      "real_MAZE": 1.0,
+      "real_NETWALKER": 0.8255813953488372,
+      "real_NOTPETYA": 0.7755102040816326,
+      "real_PHOBOS": 0.8023255813953488,
+      "real_RYUK": 1.0,
+      "real_SODINOKIBI": 1.0
+    }
+  },
+  "v1/ours_frozen": {
+    "benign_overwrite_FPR": 0.0,
+    "n_benign": 707,
+    "stealth_recall": {
+      "full": 0.0,
+      "intermittent": 0.0,
+      "stripe16": 0.0,
+      "header": 0.0,
+      "base64": 0.0
+    },
+    "real_recall": 0.990228013029316,
+    "n_real": 614,
+    "real_per_strain": {
+      "real_DHARMA": 0.9883720930232558,
+      "real_MAZE": 0.9883720930232558,
+      "real_NETWALKER": 0.9883720930232558,
+      "real_NOTPETYA": 1.0,
+      "real_PHOBOS": 0.9883720930232558,
+      "real_RYUK": 0.9883720930232558,
+      "real_SODINOKIBI": 0.9883720930232558
+    }
+  }
+}
